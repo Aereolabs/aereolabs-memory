@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Aereo Labs Ltd
+# Never commit memory data.
+store.jsonl*
+access_log.txt
+errors.log*
+access_log.txt.*
+actions.log*
+service_key
+store-*.jsonl*
+*.anchor
+vectors.npz*
+keyword-index.json*
+*.lock
+models/
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.env
+backup-state.json*
+compactions.json*

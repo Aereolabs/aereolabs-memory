@@ -1,0 +1,86 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.12"
+            bin: .venv/bin
+          - os: ubuntu-24.04
+            python: "3.11"
+            bin: .venv/bin
+          - os: windows-2025
+            python: "3.12"
+            bin: .venv/Scripts
+          - os: macos-15
+            python: "3.12"
+            bin: .venv/bin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install requirements
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          ${{ matrix.bin }}/python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Installed versions match the pins
+        run: |
+          set -euo pipefail
+          ${{ matrix.bin }}/python -m pip check
+          ${{ matrix.bin }}/python tests/check_pins.py requirements.txt
+
+      - name: Tests
+        run: |
+          set -euo pipefail
+          ${{ matrix.bin }}/python -W error -X dev -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+
+      # The log viewer cuts long logs: the name and the whole report of every test
+      # that failed go to the job summary, where they can be read in full.
+      - name: Failed tests in the job summary
+        if: failure()
+        run: |
+          {
+            echo "## Failed tests"
+            echo
+            echo '```'
+            grep -E '^(FAIL|ERROR): ' "$RUNNER_TEMP/tests.log" || echo "(no FAIL or ERROR line in the log)"
+            echo '```'
+            echo
+            echo "## Their reports"
+            echo
+            echo '```'
+            sed -n '/^======================================================================$/,$p' "$RUNNER_TEMP/tests.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Installs the normal way (pip install .)
+        run: |
+          set -euo pipefail
+          ${{ matrix.bin }}/python -m pip install --disable-pip-version-check --no-deps .
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/${{ matrix.bin }}/nexusmem" --version

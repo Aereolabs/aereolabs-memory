@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Aereo Labs Ltd
+# Only the embedding service needs these. The CLI and hooks run on the standard library.
+fastembed==0.9.1
+numpy==2.4.6
+# Transitive, pinned above releases with known advisories; do not drop.
+pillow==13.0.0
+filelock==4.3.1

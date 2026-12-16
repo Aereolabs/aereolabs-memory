@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Aereo Labs Ltd
+name: Bug report
+description: Something in NexusMem does not work as the README says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not paste memories, your store, `service_key`, other keys or personal data.
+        Security problems do not go here: see SECURITY.md.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - Hooks (Claude Code)
+        - Command line
+        - Local service
+        - Nightly backup
+        - Setup or install
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release
+      placeholder: the output of git rev-parse --short HEAD
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12.8
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use invented notes, not your own.
+      placeholder: |
+        1. python -m nexusmem add "..."
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Output or errors.log lines
+      description: Remove anything personal before pasting.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: There are no memories, keys or personal data in this issue.
+          required: true
+        - label: This is not a security problem.
+          required: true

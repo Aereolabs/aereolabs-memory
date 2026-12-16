@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Aereo Labs Ltd
+name: Idea or request
+description: Something NexusMem does not do yet.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not paste memories, keys or personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The problem, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Does it change what is stored, what is sent to the model, or what leaves the machine?
+      description: If yes, say how.

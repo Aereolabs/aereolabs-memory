@@ -1,0 +1,62 @@
+name: sha256sums
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  sha256sums:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: SHA256SUMS of the tagged commit
+        env:
+          TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/release"
+          mkdir "$out"
+          # The input is the git archive of the commit, not the checkout
+          git -c core.autocrlf=false archive --format=tar "$COMMIT" | tar -x -C "$out"
+          python3 -I .github/write-sha256sums.py "$out" "$TAG commit $COMMIT"
+          {
+            echo "## SHA256SUMS"
+            echo
+            echo "- Tag: \`$TAG\`"
+            echo "- Commit: \`$COMMIT\`"
+            echo "- Python: \`$(python3 --version)\`"
+            echo "- sha256 of SHA256SUMS: \`$(sha256sum "$out/SHA256SUMS" | cut -c1-64)\`"
+            echo
+            echo '```'
+            cat "$out/SHA256SUMS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The release is left as a draft: SHA256SUMS.sig is added by hand by the
+      # holder of the release key, who then publishes it (README, "Releases").
+      # This workflow holds no signing key and never signs.
+      - name: Draft release with SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" \
+              --notes "Unsigned until SHA256SUMS.sig is attached. Check it as the README says before using this release."
+          fi
+          # no --clobber: a SHA256SUMS already on the release is never replaced
+          gh release upload "$TAG" "$RUNNER_TEMP/release/SHA256SUMS"

@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Aereo Labs Ltd
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexusmem"
+version = "0.1.0"
+description = "Local memory for Claude Code agents: notes in a JSON Lines file on your machine, recalled into each prompt by hooks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Aereo Labs Ltd", email = "hello@aereolabs.co.uk" }]
+# The CLI and the hooks need only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+# The embedding service, at the versions pinned in requirements.txt (a test keeps the two equal).
+service = [
+    "fastembed==0.9.1",
+    "numpy==2.4.6",
+    "pillow==13.0.0",
+    "filelock==4.3.1",
+]
+
+[project.scripts]
+nexusmem = "nexusmem.cli:main"
+
+[tool.setuptools]
+packages = ["nexusmem"]
