@@ -27,7 +27,7 @@ you make the problem public.
 
 ## Supported versions
 
-Security fixes go to the latest release (currently v0.1.0) and to the `main`
+Security fixes go to the latest release (currently v0.1.1) and to the `main`
 branch.
 
 ## What counts

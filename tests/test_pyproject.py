@@ -44,6 +44,12 @@ class Pyproject(unittest.TestCase):
         self.assertEqual((module, func), ("nexusmem.cli", "main"))
         self.assertTrue(callable(getattr(cli, func)))
 
+    def test_pypi_sha256sums_names_only_the_wheel_of_this_version(self):
+        with open(os.path.join(ROOT, "PYPI-SHA256SUMS"), encoding="ascii", newline="") as f:
+            text = f.read()
+        wheel = "nexusmem-%s-py3-none-any.whl" % self.project["version"]
+        self.assertRegex(text, r"\A[0-9a-f]{64}  %s\n\Z" % wheel.replace(".", r"\."))
+
 
 if __name__ == "__main__":
     unittest.main()

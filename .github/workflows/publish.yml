@@ -1,0 +1,80 @@
+name: publish
+
+# Pushing the tag v0.1.1 builds the wheel of the tagged commit, checks it
+# against PYPI-SHA256SUMS, which is inside the signed release (this folder is
+# not), and only then uploads it to PyPI with Trusted Publishing: no PyPI token
+# is stored here. The sdist is not uploaded: its gzip header and generated files
+# carry the build time, so its hash cannot be fixed before the build.
+on:
+  push:
+    tags:
+      - "v0.1.1"
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag is v0.1.1, on this commit, and pyproject.toml says 0.1.1
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/tags/v0.1.1"
+          test "$(git rev-parse 'HEAD^{commit}')" = "$GITHUB_SHA"
+          grep -qx 'version = "0.1.1"' pyproject.toml
+
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel with pinned tools, fixed file times and modes
+        env:
+          SOURCE_DATE_EPOCH: "1797379200"
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes --only-binary :all: --no-deps -r .github/build-requirements.txt
+          find . -path ./.git -prune -o -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+          find . -path ./.git -prune -o -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+          python -m build --wheel --no-isolation --outdir "$RUNNER_TEMP/dist" .
+
+      - name: Check against PYPI-SHA256SUMS before anything is uploaded
+        run: |
+          set -euo pipefail
+          test "$(cd "$RUNNER_TEMP/dist" && LC_ALL=C ls)" = "$(awk '{print $2}' PYPI-SHA256SUMS | LC_ALL=C sort)"
+          sums="$PWD/PYPI-SHA256SUMS"
+          (cd "$RUNNER_TEMP/dist" && sha256sum --strict -c "$sums")
+
+      - name: Keep the checked file for the upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: The checked file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

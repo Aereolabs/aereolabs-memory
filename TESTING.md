@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Aereo Labs Ltd -->
 # How NexusMem is tested
 
-NexusMem has **652 automated tests**, written with Python's built-in
+NexusMem has **657 automated tests**, written with Python's built-in
 `unittest`. They run on every push and every pull request, and can be started by hand
 from the Actions tab (see `.github/workflows/tests.yml`); the badge at the top of the README shows the
 latest result on `main`.
@@ -36,8 +36,8 @@ the push goes to a local repository.
 | `test_vector_cache.py` | 7 | A removed note leaves no vector behind. Its vector is not dropped at the moment of the remove but the next time the service reads the store: at its next search, or when it starts again. A damaged vector cache is not used, and a damaged vector cache is not used. The store is read again when it is rewritten with the same size and time, and vectors of the wrong length are computed again, whatever the model. |
 | `test_line_breaks.py` | 4 | A stored note always prints as exactly one line. |
 | `test_sha256sums.py` | 7 | The generator of a release's `SHA256SUMS` file. It refuses a folder holding files left over by Python, editors or the system, and refuses the same names as `check-release.py`. |
-| `test_ci_workflow.py` | 3 | The CI workflows, read as text: every action pinned to a full commit, no token left in the checkout, read-only by default, no `pull_request_target`; the tests run on Ubuntu with Python 3.11 and 3.12, with warnings as errors, and can be started by hand. |
-| `test_pyproject.py` | 5 | `pyproject.toml`: the same version as the code, the same pins as `requirements.txt` for the service, nothing installed for the CLI and hooks, the licence, and the `nexusmem` command. |
+| `test_ci_workflow.py` | 7 | The CI workflows, read as text: every action pinned to a full commit, no token left in the checkout, read-only by default, no `pull_request_target`; the tests run on Ubuntu with Python 3.11 and 3.12, with warnings as errors, and can be started by hand. The PyPI workflow runs only on the tag of this version, gives the upload right only to its last job, builds the wheel with hash-pinned tools and checks it before handing it on. |
+| `test_pyproject.py` | 6 | `pyproject.toml`: the same version as the code, the same pins as `requirements.txt` for the service, nothing installed for the CLI and hooks, the licence, the `nexusmem` command, and `PYPI-SHA256SUMS` naming only the wheel of this version. |
 | `test_logs.py` | 7 | `errors.log` and `access_log.txt` stay under about twice their 1 MB limit, keeping one older part; two writers that both find the log full move it once; a log under the limit is only appended to. An error whose text holds line breaks is written to the error log as one line, so it can not forge a second entry. When the lock of the error log is said not to exist while the log is moved, nothing is written about that lock; for the usage log, the same is written to the error log once. |
 | `test_hf_telemetry.py` | 4 | The model library's telemetry is off when the model loads, unless you have set it yourself; onnxruntime's telemetry events are turned off before the model is loaded, and an onnxruntime without that switch still loads it and the error log says so. |
 | `test_gitignore.py` | 3 | `.gitignore` covers every file NexusMem writes in a data folder, temporary files included, and leaves out nothing the repository keeps. It also ignores what building a release writes: build/, dist/ and the egg-info folder. |
@@ -54,7 +54,7 @@ only. Before the tests, CI installs `requirements.txt`, then runs
 its pin, the run fails before the tests start.
 
 On Windows 11 Home, with Python 3.12 and the pinned versions, the full suite
-gives `Ran 652 tests ... OK (skipped=46, expected failures=1)`, also with
+gives `Ran 657 tests ... OK (skipped=46, expected failures=1)`, also with
 `python -W error -X dev` (measured on 15 December 2026). The expected failure is
 a known limit of keyword recall, kept as a test so that a fix shows up: a prompt
 that shares two words with a note by chance still brings that note. On another machine a few more can be skipped,
@@ -93,7 +93,7 @@ Other skips appear only on some machines:
 - the `backup --push` tests, when `git` is not installed;
 - one `backup --push` test, when the installed `git` does not apply `url.insteadOf`;
 - the model-check tests that need a link, when the system will not let the test make one;
-- the 7 tests in `test_sha256sums.py` and the 3 in `test_ci_workflow.py`, when
+- the 7 tests in `test_sha256sums.py` and the 7 in `test_ci_workflow.py`, when
   you run from a release download, which leaves out the `.github` folder;
 - the 3 tests in `test_gitignore.py`, without `git` or outside a Git checkout
   (a release download is not one).

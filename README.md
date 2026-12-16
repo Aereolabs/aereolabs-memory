@@ -125,7 +125,7 @@ chat assistant.
 
 ## How it is tested
 
-There are 652 automated tests, with no network and no real model. For this
+There are 657 automated tests, with no network and no real model. For this
 release they have passed on Windows 11 with Python 3.12 and the pinned
 versions. CI is set to run them on Ubuntu (Python 3.11 and 3.12), Windows and
 macOS 15 (Python 3.12) on every push and by hand from the Actions tab; the
@@ -540,17 +540,22 @@ these risks, they do not remove them.
   at the exact versions pinned in `requirements.txt`. The CLI, the hooks and
   the keyword fallback need only the standard library.
 
-Two ways to install, from the source folder:
+Three ways to install:
 
-- `pip install -r requirements.txt` installs only the pinned packages; you run
-  NexusMem from the folder with `python -m nexusmem` and
-  `python -m nexusmem.embed_service`, as in [Setup](#setup).
-- `pip install ".[service]"` installs NexusMem itself as a package, with the
-  same pinned versions (listed in `pyproject.toml`) and a `nexusmem` command.
-  `pip install .` installs it without the service's packages. The hooks are
-  still run from the folder (Setup, step 3), so keep it. To build the package
-  pip downloads `setuptools`. NexusMem is not on PyPI: install it from the
-  source you downloaded and checked.
+- From PyPI: `pip install nexusmem` installs the `nexusmem` package and the
+  `nexusmem` command; `pip install "nexusmem[service]"` adds the service's
+  packages, at the same pinned versions (listed in `pyproject.toml`). The
+  package does not hold the hooks: they run from the source folder (Setup,
+  step 3), so download the signed source as well and check it (see
+  [Releases](#releases)). How to check what pip downloads is under
+  [The PyPI package](#the-pypi-package).
+- From the source folder, `pip install -r requirements.txt` installs only the
+  pinned packages; you run NexusMem from the folder with `python -m nexusmem`
+  and `python -m nexusmem.embed_service`, as in [Setup](#setup).
+- From the source folder, `pip install ".[service]"` installs NexusMem itself
+  as a package, with the same pinned versions and a `nexusmem` command.
+  `pip install .` installs it without the service's packages. To build the
+  package pip downloads `setuptools`.
 - About 1.1 GB of memory for the service while it runs, plus the model on disk.
   Measured on 9 December 2026 with version 0.1.0 on Windows 11 Home and Python
   3.12, with 2,000 notes, after 80 searches: 1,139 MB reserved by the process,
@@ -1173,6 +1178,37 @@ The second command checks each listed file against its sha256; the third
 refuses any file or link that is not in the list.
 
 v0.1.0 is the first signed release; a release without `SHA256SUMS.sig` is unsigned.
+
+### The PyPI package
+
+From v0.1.1 NexusMem is on PyPI as a wheel only: the `nexusmem` package and
+its metadata, without the hooks, the tests or the documents. There is no sdist
+on PyPI, on purpose: the build writes the time into it, so its sha256 cannot be
+known before the build. The source is the signed release above, at
+<https://github.com/Aereolabs/NexusMem/releases>.
+
+The sha256 of the wheel is in `PYPI-SHA256SUMS`, at the root of the source,
+so the signed `SHA256SUMS` covers it. Pushing the tag `v0.1.1` runs
+`.github/workflows/publish.yml`. It checks that the tag points at the commit it
+builds, builds the wheel with `build` and `setuptools` installed from
+`.github/build-requirements.txt` with their sha256 required, fixed file times
+and fixed file modes, and runs `sha256sum -c` against `PYPI-SHA256SUMS`.
+Only if that passes does a second job upload the wheel, through PyPI Trusted
+Publishing: there is no PyPI token in the repository or in its settings.
+
+To check what pip downloads, in three steps: (1) check `SHA256SUMS.sig` and
+`SHA256SUMS` of the release as above, which covers `PYPI-SHA256SUMS`; (2)
+download the wheel alone into an empty folder; (3) check it against
+`PYPI-SHA256SUMS` from that checked source:
+
+```
+pip download nexusmem==0.1.1 --no-deps --only-binary :all: -d <empty folder>
+cd <empty folder>
+sha256sum -c <source folder>/PYPI-SHA256SUMS
+pip install ./nexusmem-0.1.1-py3-none-any.whl
+```
+
+Install the file you checked, not a new download.
 
 ## Shared machines
 

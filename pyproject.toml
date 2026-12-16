@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexusmem"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local memory for Claude Code agents: notes in a JSON Lines file on your machine, recalled into each prompt by hooks."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,10 @@ service = [
 
 [project.scripts]
 nexusmem = "nexusmem.cli:main"
+
+[project.urls]
+Source = "https://github.com/Aereolabs/NexusMem"
+Releases = "https://github.com/Aereolabs/NexusMem/releases"
 
 [tool.setuptools]
 packages = ["nexusmem"]
