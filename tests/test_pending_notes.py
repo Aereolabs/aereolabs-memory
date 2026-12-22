@@ -25,7 +25,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import actions, backup, cli, config, recall, store_io  # noqa: E402
+from aereolabs_memory import actions, backup, cli, config, recall, store_io  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "user_prompt_submit", os.path.join(ROOT, "hooks", "user_prompt_submit.py"))
@@ -38,7 +38,7 @@ _spec.loader.exec_module(session_hook)
 
 try:
     import numpy as np
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -69,7 +69,7 @@ class Base(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.dir = self._tmp.name
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir})
         env.start()
         self.addCleanup(env.stop)
         self.good, self.bad = [], []
@@ -114,7 +114,7 @@ class KeywordRoutes(Base):
 
 
 def restore_the_store():
-    """Writes the store back from a copy of itself, as `nexusmem restore` does."""
+    """Writes the store back from a copy of itself, as `aereolabs-memory restore` does."""
     with open(config.store_path(), "rb") as f:
         data = f.read()
     notes, left_out = backup.screen(store_io.load())
@@ -146,7 +146,7 @@ class Restore(Base):
         with mock.patch.object(sys, "stdin", io.StringIO(json.dumps(
                 {"prompt": "remember that the kitchen printer jams on Fridays",
                  "session_id": "abc-123"}))), \
-                mock.patch("nexusmem.recall.via_service", return_value=None), \
+                mock.patch("aereolabs_memory.recall.via_service", return_value=None), \
                 contextlib.redirect_stdout(prompt):
             self.assertEqual(prompt_hook.run(), 0)
         with contextlib.redirect_stdout(io.StringIO()):
@@ -170,7 +170,7 @@ class Stream(io.StringIO):
 class Cli(Base):
     def setUp(self):
         super().setUp()
-        os.environ.pop("NEXUSMEM_ACTIONS_LOG", None)
+        os.environ.pop("AEREOLABS_MEMORY_ACTIONS_LOG", None)
 
     def run_cli(self, *argv, stdin_tty=False, stdout_tty=False, answer=None):
         out, err = Stream(stdout_tty), io.StringIO()
@@ -181,7 +181,7 @@ class Cli(Base):
         else:
             ask = mock.patch("builtins.input", return_value=answer)
         with mock.patch.object(sys, "stdin", Stream(stdin_tty)), ask, \
-                mock.patch("nexusmem.recall.via_service", return_value=None), \
+                mock.patch("aereolabs_memory.recall.via_service", return_value=None), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cli.main(list(argv))
         return code, out.getvalue(), err.getvalue()
@@ -237,9 +237,9 @@ class Cli(Base):
         self.assertIsNone(actions.read_lines())
 
     def test_yes_piped_into_confirm_confirms_nothing(self):
-        env = dict(os.environ, NEXUSMEM_DIR=self.dir, NEXUSMEM_EMBED_HOST="192.0.2.1")
+        env = dict(os.environ, AEREOLABS_MEMORY_DIR=self.dir, AEREOLABS_MEMORY_EMBED_HOST="192.0.2.1")
         for argv in ((self.bad[0],), ("--all-pending",)):
-            done = subprocess.run([sys.executable, "-m", "nexusmem", "confirm", *argv],
+            done = subprocess.run([sys.executable, "-m", "aereolabs_memory", "confirm", *argv],
                                   input="yes\n", capture_output=True, text=True, cwd=ROOT,
                                   env=env, timeout=60)
             self.assertNotEqual(done.returncode, 0, done.stdout)
@@ -398,7 +398,7 @@ class Cli(Base):
         code, out, err = self.run_cli("add", _bad(0))
         self.assertEqual(code, 0, err)
         self.assertIn("already stored by an older version, which keeps it hidden", out)
-        self.assertIn("nexusmem confirm %s\n" % self.bad[0], out)
+        self.assertIn("aereolabs-memory confirm %s\n" % self.bad[0], out)
         self.assertNotIn("already stored (skipped)", out)
         self.assertEqual(self.waiting(), sorted(self.bad))
         self.assertEqual(len(store_io.load()), 53)
@@ -414,7 +414,7 @@ class Cli(Base):
         store_io.append(e)
         code, out, err = self.run_cli("add", "the staging box is called kiln")
         self.assertEqual(code, 0, err)
-        self.assertIn("nexusmem confirm \\x1b]0;owned\\x07\\u202e\\x9b12345\\n\n", out)
+        self.assertIn("aereolabs-memory confirm \\x1b]0;owned\\x07\\u202e\\x9b12345\\n\n", out)
         for c in "\x1b\x07\u202e\x9b":
             self.assertNotIn(c, out)
         code, out, err = self.run_cli("add", "the build box is called forge")
@@ -454,7 +454,7 @@ class SessionStart(Base):
     def start(self):
         out = io.StringIO()
         with mock.patch.object(sys, "stdin", io.StringIO("{}")), \
-                mock.patch("nexusmem.recall.via_service", return_value=None), \
+                mock.patch("aereolabs_memory.recall.via_service", return_value=None), \
                 contextlib.redirect_stdout(out):
             self.assertEqual(session_hook.run(), 0)
         return json.loads(out.getvalue())["hookSpecificOutput"]["additionalContext"]
@@ -465,7 +465,7 @@ class SessionStart(Base):
                 e["pinned"] = True
             return entries
         store_io.update(pin_all)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_SESSION_TOP": "3"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_SESSION_TOP": "3"}):
             said = self.start()
         for text in GOOD:
             self.assertIn(json.dumps(text), said)
@@ -503,7 +503,7 @@ class SavedIndexKey(Base):
 class PromptHook(Base):
     def setUp(self):
         super().setUp()
-        p = mock.patch("nexusmem.recall.via_service", return_value=None)
+        p = mock.patch("aereolabs_memory.recall.via_service", return_value=None)
         p.start()
         self.addCleanup(p.stop)
 

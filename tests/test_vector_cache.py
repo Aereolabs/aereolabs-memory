@@ -14,11 +14,11 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import config, store_io  # noqa: E402
+from aereolabs_memory import config, store_io  # noqa: E402
 
 try:
     import numpy as np
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -37,7 +37,7 @@ class VectorCache(unittest.TestCase):
         self.dir = self._tmp.name
         self.store = os.path.join(self.dir, config.STORE_FILE)
         self.npz = os.path.join(self.dir, config.VECTOR_CACHE)
-        self._patches = [mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir}),
+        self._patches = [mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir}),
                          mock.patch.object(embed_service, "embed", _fake_embed)]
         for p in self._patches:
             p.start()

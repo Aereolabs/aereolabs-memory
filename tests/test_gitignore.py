@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Aereo Labs Ltd
-"""Nothing NexusMem writes next to notes can be committed by mistake from a copy
+"""Nothing AMS writes next to notes can be committed by mistake from a copy
 of the repository: the .gitignore covers the stores, the backup copies and
 their anchors, and the temps a killed writer leaves behind.
 
@@ -12,14 +12,14 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-WRITTEN_BY_NEXUSMEM = [
+WRITTEN_BY_AEREOLABS_MEMORY = [
     "store.jsonl", "store.jsonl.lock", "store.jsonl.tmp.4242.ab12cd34",
     "store.jsonl.before-restore", "store.jsonl.before-restore-20261207-033000",
     "store-20261207-033000.jsonl", "store-20261207-033000-1.jsonl",
     "store-20261207-033000.jsonl.tmp.4242.ab12cd34",
     "store-20261207-033000.jsonl.anchor",
     "store-20261207-033000.jsonl.anchor.tmp.4242.ab12cd34",
-    "nexusmem-backup.lock", "backup-state.json", "backup-state.json.lock",
+    "aereolabs-memory-backup.lock", "backup-state.json", "backup-state.json.lock",
     "backup-state.json.tmp.4242.ab12cd34", "vectors.npz", "vectors.npz.tmp.4242.ab12cd34",
     "keyword-index.json", "keyword-index.json.tmp.4242.ab12cd34",
     "compactions.json", "compactions.json.lock", "compactions.json.tmp.4242.ab12cd34",
@@ -38,8 +38,8 @@ def _git_checkout():
 
 # What building a release leaves in the repository: its files are not to be committed.
 WRITTEN_BY_A_BUILD = [
-    "build/lib/nexusmem/cli.py", "dist/nexusmem-0.1.0.tar.gz",
-    "dist/nexusmem-0.1.0-py3-none-any.whl", "nexusmem.egg-info/PKG-INFO",
+    "build/lib/aereolabs_memory/cli.py", "dist/aereolabs_memory-0.1.0.tar.gz",
+    "dist/aereolabs_memory-0.1.0-py3-none-any.whl", "aereolabs_memory.egg-info/PKG-INFO",
 ]
 
 
@@ -54,8 +54,8 @@ class GitIgnore(unittest.TestCase):
         return [line.split("\t", 1)[1] for line in r.stdout.decode().splitlines()
                 if line.startswith("::\t")]
 
-    def test_everything_nexusmem_writes_is_ignored(self):
-        self.assertEqual(self.not_ignored(WRITTEN_BY_NEXUSMEM), [])
+    def test_everything_aereolabs_memory_writes_is_ignored(self):
+        self.assertEqual(self.not_ignored(WRITTEN_BY_AEREOLABS_MEMORY), [])
 
     def test_what_a_build_writes_is_ignored(self):
         self.assertEqual(self.not_ignored(WRITTEN_BY_A_BUILD), [])

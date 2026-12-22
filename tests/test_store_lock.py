@@ -23,12 +23,12 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import actions, cli, config, store_io  # noqa: E402
+from aereolabs_memory import actions, cli, config, store_io  # noqa: E402
 
 APPENDER = """
 import sys, time
 sys.path.insert(0, sys.argv[1])
-from nexusmem import store_io
+from aereolabs_memory import store_io
 for i in range(int(sys.argv[2])):
     entry = store_io.new_entry("appended note number %d from the hook" % i, tag="hook")
     pause = 0.01
@@ -44,7 +44,7 @@ for i in range(int(sys.argv[2])):
 REMOVER = """
 import contextlib, io, json, sys
 sys.path.insert(0, sys.argv[1])
-from nexusmem import cli
+from aereolabs_memory import cli
 codes = []
 for i in json.loads(sys.argv[2]):
     with contextlib.redirect_stdout(io.StringIO()):
@@ -56,18 +56,18 @@ sys.exit(max(codes))
 HOLDER = """
 import sys
 sys.path.insert(0, sys.argv[1])
-from nexusmem import store_io
+from aereolabs_memory import store_io
 with store_io.store_lock(sys.argv[2], 5) as have:
     print("held" if have else "busy", flush=True)
     sys.stdin.readline()
 """
 
-# A rewrite (as `nexusmem remove` does) that stops inside the lock, after reading the
+# A rewrite (as `aereolabs-memory remove` does) that stops inside the lock, after reading the
 # store and before writing it back, until a line comes in on stdin.
 SLOW_REWRITE = """
 import sys
 sys.path.insert(0, sys.argv[1])
-from nexusmem import store_io
+from aereolabs_memory import store_io
 def change(entries):
     print("inside", flush=True)
     sys.stdin.readline()
@@ -106,7 +106,7 @@ class StoreLock(unittest.TestCase):
         self.dir = self._tmp.name
         self.store = os.path.join(self.dir, config.STORE_FILE)
         self.lock = self.store + ".lock"
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir})
         self._env.start()
         # Cleanups run last-added first: a lock a test still holds is let go before
         # the folder is removed, which Windows refuses while the lock file is open.
@@ -337,7 +337,7 @@ class StoreLock(unittest.TestCase):
         self.assertIn(entry["id"], self._ids())
 
     def test_the_action_log_lets_other_writers_in_while_it_waits_for_the_disk(self):
-        with mock.patch.dict(os.environ, {"NEXUSMEM_ACTIONS_LOG": "on"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_ACTIONS_LOG": "on"}):
             seen = self._lock_free_at_each_fsync(
                 actions.log_path(), lambda: self.assertTrue(actions.record("note-stored", "test")))
             self.assertEqual([actions.parse(raw)["action"] for raw in actions.read_lines()],
@@ -706,7 +706,7 @@ class StoreLock(unittest.TestCase):
                                                       tag="victim"), self.store)["id"]
                    for i in range(40)]
         added = 150
-        env = dict(os.environ, NEXUSMEM_DIR=self.dir)
+        env = dict(os.environ, AEREOLABS_MEMORY_DIR=self.dir)
         procs = [subprocess.Popen([sys.executable, "-c", APPENDER, ROOT, str(added)], env=env),
                  subprocess.Popen([sys.executable, "-c", REMOVER, ROOT, json.dumps(victims)], env=env)]
         try:

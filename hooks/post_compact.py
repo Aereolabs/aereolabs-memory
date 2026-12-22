@@ -18,7 +18,7 @@ deletes the memory, starts with a verb that gives an order, reads like an order 
 the assistant in any other way, or says the same as a note already stored. How many
 were left out, and why, goes to errors.log (the counts only, never the text).
 
-Set NEXUSMEM_AUTO_SAVE=0 to turn this off. Never blocks: any failure is logged
+Set AEREOLABS_MEMORY_AUTO_SAVE=0 to turn this off. Never blocks: any failure is logged
 and the hook exits 0.
 """
 import json
@@ -30,7 +30,7 @@ import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nexusmem import actions, config, store_io  # noqa: E402
+from aereolabs_memory import actions, config, store_io  # noqa: E402
 
 MAX_FACTS = 8
 MAX_SUMMARY = 200000
@@ -465,7 +465,7 @@ def run(started=None):
     try:
         main(started)
     except config.UnsafeDataDir as ex:
-        print("nexusmem: %s" % ex, file=sys.stderr)
+        print("aereolabs-memory: %s" % ex, file=sys.stderr)
     except Exception as ex:  # a memory failure must never break the session
         store_io.log_error("post_compact", ex)
     return 0

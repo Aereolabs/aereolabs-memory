@@ -22,7 +22,7 @@ sys.path.insert(0, ROOT)
 
 try:
     import numpy  # noqa: F401
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -52,15 +52,15 @@ class _FakeFastembed(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 class _OwnDataFolder(unittest.TestCase):
     """The model folder is made under the data folder: each test gets its own, so the
-    user's real one, or a NEXUSMEM_DIR set where the suite runs, is never touched."""
+    user's real one, or an AEREOLABS_MEMORY_DIR set where the suite runs, is never touched."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": os.path.join(tmp.name, "data")})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": os.path.join(tmp.name, "data")})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("NEXUSMEM_MODEL_CACHE", None)
+        os.environ.pop("AEREOLABS_MEMORY_MODEL_CACHE", None)
 
 
 @unittest.skipIf(embed_service is None, "numpy is not installed")

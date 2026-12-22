@@ -1,18 +1,18 @@
 # Commercial use
 
-NexusMem is free to use for any noncommercial purpose under the PolyForm
+Aereo Labs Memory System (AMS) is free to use for any noncommercial purpose under the PolyForm
 Noncommercial License 1.0.0 (see `LICENSE`).
 
 Any other use needs written permission from Aereo Labs Ltd first. That includes
-using NexusMem at work or for a business, even only inside it; using it for paid
+using AMS at work or for a business, even only inside it; using it for paid
 work for clients; offering it as, or within, a product or service; and
 distributing it for any commercial purpose.
 
-To ask, write to hello@aereolabs.co.uk with the subject "NexusMem commercial
+To ask, write to hello@aereolabs.co.uk with the subject "AMS commercial
 use", and tell us:
 
 - the name of your organisation, its country and its registration number, if it has one;
-- what you want to use NexusMem for, and whether you will distribute it or offer it to others;
+- what you want to use AMS for, and whether you will distribute it or offer it to others;
 - roughly how many people will use it.
 
 We may grant permission free of charge, on other terms, or not at all. A

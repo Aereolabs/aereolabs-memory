@@ -1,6 +1,15 @@
 <!-- Copyright (c) 2026 Aereo Labs Ltd -->
 # Changelog
 
+## v0.2.0
+
+- NexusMem is now called Aereo Labs Memory System (AMS). On PyPI and GitHub it is `aereolabs-memory`; in Python,
+  `aereolabs_memory`. The package, the command, the variables, the data folder, the service,
+  the request headers and the name of the release signer change with it. The
+  signing key is the same. What it does has not changed.
+- Nothing is moved for you: the README says how to bring your notes, under "If
+  you used NexusMem".
+
 ## v0.1.1
 
 - NexusMem is on PyPI as a wheel only: `pip install nexusmem`. The wheel holds

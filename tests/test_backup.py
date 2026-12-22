@@ -23,7 +23,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import actions, backup, cli, config, store_io  # noqa: E402
+from aereolabs_memory import actions, backup, cli, config, store_io  # noqa: E402
 
 
 def _load_hook():
@@ -39,10 +39,10 @@ class Base(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.data = os.path.join(self._tmp.name, "data")
         self.dest = os.path.join(self._tmp.name, "copies")
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.data,
-                                                 "NEXUSMEM_EMBED_HOST": "192.0.2.1"})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.data,
+                                                 "AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1"})
         self._env.start()
-        for k in ("NEXUSMEM_BACKUP_MAX_AGE", "NEXUSMEM_DISABLED"):
+        for k in ("AEREOLABS_MEMORY_BACKUP_MAX_AGE", "AEREOLABS_MEMORY_DISABLED"):
             os.environ.pop(k, None)
 
     def tearDown(self):
@@ -118,7 +118,7 @@ class Copy(Base):
     def test_a_run_that_dies_writing_leaves_no_copy_and_its_temp_is_swept(self):
         self.add(3)
         dies = ("import os, sys; sys.path.insert(0, %r)\n"
-                "from nexusmem import backup\n"
+                "from aereolabs_memory import backup\n"
                 "os.fsync = lambda fd: os._exit(9)\n"
                 "backup.make_copy(%r)\n" % (ROOT, self.dest))
         died = subprocess.run([sys.executable, "-c", dies], timeout=60)
@@ -421,7 +421,7 @@ class Rotation(Base):
             self.assertEqual(backup.copies(self.dest), [ahead[1], new])
         self.assertTrue(os.path.isfile(os.path.join(self.dest, new)))
 
-    def test_a_copy_nexusmem_did_not_write_is_never_rotated(self):
+    def test_a_copy_aereolabs_memory_did_not_write_is_never_rotated(self):
         self.add(2)
         foreign = self.plant("store-20000101-000000.jsonl")
         for _ in range(3):
@@ -588,9 +588,9 @@ class Alarm(Base):
         self.assertEqual(backup.run(self.dest)[0], 0)
         later = time.time() + 49 * 3600
         self.assertIn("49 hours", self.notice_text(later))
-        with mock.patch.dict(os.environ, {"NEXUSMEM_BACKUP_MAX_AGE": "72"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_BACKUP_MAX_AGE": "72"}):
             self.assertEqual(backup.notice(later), [])
-        with mock.patch.dict(os.environ, {"NEXUSMEM_BACKUP_MAX_AGE": "nonsense"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_BACKUP_MAX_AGE": "nonsense"}):
             self.assertNotEqual(backup.notice(later), [])
 
     def test_a_broken_state_file_is_ignored(self):
@@ -724,7 +724,7 @@ class Push(Base):
                 mock.patch.object(backup, "is_public", return_value=False):
             code, msg = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 0, msg)
-        self.assertIn("NexusMem backup", self.pushed())
+        self.assertIn("aereolabs-memory backup", self.pushed())
 
     def test_a_public_repository_gets_nothing(self):
         with mock.patch.object(backup, "github_repo", return_value=("owner", "notes")), \
@@ -796,7 +796,7 @@ class Push(Base):
                 mock.patch.object(backup, "is_public", return_value=False):
             code, msg = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 0, msg)
-        self.assertIn("NexusMem backup", self.pushed_to_github()[0])
+        self.assertIn("aereolabs-memory backup", self.pushed_to_github()[0])
 
     def test_git_never_asks_for_credentials(self):
         done = subprocess.CompletedProcess([], 0, stdout="", stderr="")
@@ -823,7 +823,7 @@ class Push(Base):
         return mock.patch.multiple(backup, github_repo=mock.Mock(return_value=("owner", "notes")),
                                    is_public=mock.Mock(return_value=False))
 
-    def test_files_shaped_like_copies_that_nexusmem_did_not_write_stay_out(self):
+    def test_files_shaped_like_copies_that_aereolabs_memory_did_not_write_stay_out(self):
         for name in ("store-notes.jsonl", "store-20000101-000000.jsonl",
                      "store-x.jsonl.anchor"):
             with open(os.path.join(self.dest, name), "w") as f:
@@ -861,7 +861,7 @@ class Push(Base):
             code, msg = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 0, msg)
         self.assertEqual(self.git(self.remote, "log", "-1", "--format=%B"),
-                         "NexusMem backup " + self.state()["last_copy"])
+                         "aereolabs-memory backup " + self.state()["last_copy"])
 
     def test_a_hooks_path_that_edits_the_message_does_not_stop_the_push(self):
         hooks = os.path.join(self._tmp.name, "hooks")
@@ -872,7 +872,7 @@ class Push(Base):
             code, msg = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 0, msg)
         self.assertEqual(self.git(self.remote, "log", "-1", "--format=%B"),
-                         "NexusMem backup " + self.state()["last_copy"])
+                         "aereolabs-memory backup " + self.state()["last_copy"])
         self.assertEqual(self.git(self.dest, "config", "core.hooksPath"), hooks)
 
     def push_with(self, env):
@@ -883,7 +883,7 @@ class Push(Base):
         with self.private(), mock.patch.dict(os.environ, env(decoy)):
             code, msg = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 0, msg)
-        self.assertIn("NexusMem backup", self.pushed())
+        self.assertIn("aereolabs-memory backup", self.pushed())
         return decoy
 
     def test_a_git_dir_in_the_environment_does_not_move_the_copy(self):
@@ -908,7 +908,7 @@ class Push(Base):
                                                 capture_output=True, text=True).stdout.strip(), "")
                 shutil.rmtree(decoy)
 
-    def test_a_commit_nexusmem_did_not_make_is_never_pushed(self):
+    def test_a_commit_aereolabs_memory_did_not_make_is_never_pushed(self):
         with open(os.path.join(self.dest, "notes.md"), "w") as f:
             f.write("private\n")
         self.git(self.dest, "add", "notes.md")
@@ -916,7 +916,7 @@ class Push(Base):
         with self.private():
             code, _ = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 1)
-        self.assertIn("NexusMem did not make", self.state()["error"])
+        self.assertIn("AMS did not make", self.state()["error"])
         self.assertEqual(self.pushed(), "")
 
     def test_a_commit_in_our_name_that_touches_other_files_is_never_pushed(self):
@@ -925,12 +925,12 @@ class Push(Base):
         with open(os.path.join(self.dest, "notes.md"), "w") as f:
             f.write("private\n")
         self.git(self.dest, "add", "notes.md")
-        self.git(self.dest, "commit", "-q", "-m", "NexusMem backup " + self.state()["last_copy"])
+        self.git(self.dest, "commit", "-q", "-m", "aereolabs-memory backup " + self.state()["last_copy"])
         before = self.pushed()
         with self.private():
             code, _ = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 1)
-        self.assertIn("NexusMem did not make", self.state()["error"])
+        self.assertIn("AMS did not make", self.state()["error"])
         self.assertEqual(self.pushed(), before)
 
     def test_a_commit_with_our_subject_and_more_text_is_never_pushed(self):
@@ -938,12 +938,12 @@ class Push(Base):
         with open(os.path.join(self.dest, name), "w") as f:
             f.write("{}\n")
         self.git(self.dest, "add", name)
-        self.git(self.dest, "commit", "-q", "-m", "NexusMem backup " + name,
+        self.git(self.dest, "commit", "-q", "-m", "aereolabs-memory backup " + name,
                  "-m", "private words that would be pushed with it")
         with self.private():
             code, _ = backup.run(self.dest, push_to_git=True)
         self.assertEqual(code, 1)
-        self.assertIn("NexusMem did not make", self.state()["error"])
+        self.assertIn("AMS did not make", self.state()["error"])
         self.assertEqual(self.pushed(), "")
 
 

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Aereo Labs Ltd
 name: Idea or request
-description: Something NexusMem does not do yet.
+description: Something Aereo Labs Memory System (AMS) does not do yet.
 labels: [enhancement]
 body:
   - type: markdown

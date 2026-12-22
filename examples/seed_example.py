@@ -3,13 +3,13 @@ r"""Write a few invented memories into a throwaway data folder.
 
 Linux and macOS:
 
-  python examples/seed_example.py /tmp/nexusmem-demo
-  NEXUSMEM_DIR=/tmp/nexusmem-demo python -m nexusmem list
+  python examples/seed_example.py /tmp/aereolabs-memory-demo
+  AEREOLABS_MEMORY_DIR=/tmp/aereolabs-memory-demo python -m aereolabs_memory list
 
 Windows (PowerShell):
 
-  python examples\seed_example.py $env:TEMP\nexusmem-demo
-  $env:NEXUSMEM_DIR = "$env:TEMP\nexusmem-demo"; python -m nexusmem list
+  python examples\seed_example.py $env:TEMP\aereolabs-memory-demo
+  $env:AEREOLABS_MEMORY_DIR = "$env:TEMP\aereolabs-memory-demo"; python -m aereolabs_memory list
 
 Refuses to write into a folder that already has a store.
 """
@@ -32,8 +32,8 @@ def main():
         print(__doc__)
         return 1
     target = os.path.abspath(sys.argv[1])
-    os.environ["NEXUSMEM_DIR"] = target
-    from nexusmem import config, store_io
+    os.environ["AEREOLABS_MEMORY_DIR"] = target
+    from aereolabs_memory import config, store_io
     if os.path.exists(config.store_path()):
         print("refusing: %s already has a store" % target)
         return 1

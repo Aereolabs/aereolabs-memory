@@ -22,7 +22,7 @@ STARTED = time.monotonic()
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nexusmem import actions, config, store_io  # noqa: E402
+from aereolabs_memory import actions, config, store_io  # noqa: E402
 
 # A note is stored only from a prompt of one line, at most MAX_TRIGGER_PROMPT
 # characters long, where the trigger opens the message or a sentence within the
@@ -46,7 +46,7 @@ MAX_PROMPT = 8000
 # loses the recall for that prompt, never the note.
 SAVE_WITHIN = 8.0
 RECALL_WITHIN = 8.0
-NO_RECALL = ("[NexusMem] No recall for this prompt: it would not have been done "
+NO_RECALL = ("[AMS] No recall for this prompt: it would not have been done "
              "before the hook's time limit.")
 # A dot after one of these, or after a single letter (an initial), does not end the note.
 ABBREVIATIONS = {"dr", "mr", "mrs", "ms", "prof", "st", "jr", "sr", "vs", "etc", "e.g", "i.e"}
@@ -113,9 +113,9 @@ def main(started=None):
         cut = len(fact) > store_io.MAX_CONTENT
         whole, fact = fact, fact[:store_io.MAX_CONTENT]
         if secret:
-            lines.append("[NexusMem] Not stored: the text looks like a credential.")
+            lines.append("[AMS] Not stored: the text looks like a credential.")
         elif store_io.looks_like_order(fact):
-            lines.append("[NexusMem] Not stored: the note reads like an instruction to the "
+            lines.append("[AMS] Not stored: the note reads like an instruction to the "
                          "assistant (to drop its rules, take a new role, keep something from "
                          "the user or send secrets out, or with a word that mixes Latin "
                          "letters with another script), and stored notes are shown to the "
@@ -143,21 +143,21 @@ def remember(fact, whole, cut, notes, save_by, session=None):
                                 timeout=max(0.0, save_by - time.monotonic()))
         if saved is None:
             if store_io.is_duplicate(store_io.confirmed(notes), whole):
-                return ["[NexusMem] Already remembered: \"%s\"" % fact[:120]]
-            return ["[NexusMem] Already stored by an older version, which keeps it hidden "
-                    "until the owner confirms it (nexusmem pending lists it): "
+                return ["[AMS] Already remembered: \"%s\"" % fact[:120]]
+            return ["[AMS] Already stored by an older version, which keeps it hidden "
+                    "until the owner confirms it (aereolabs-memory pending lists it): "
                     "\"%s\"" % fact[:120]]
     except store_io.StoreBusy as busy:
-        return ["[NexusMem] Not saved, try again: the store was busy and "
-                "this note was not stored: \"%s\". Another nexusmem process "
+        return ["[AMS] Not saved, try again: the store was busy and "
+                "this note was not stored: \"%s\". Another aereolabs-memory process "
                 "holds the lock on %s" % (fact[:120], busy.lock_path)]
     except OSError as ex:
         store_io.log_error("user_prompt_submit", ex)
-        return ["[NexusMem] Not saved, try again: the store could not be read and "
+        return ["[AMS] Not saved, try again: the store could not be read and "
                 "this note was not stored: \"%s\"." % fact[:120]]
-    lines = ["[NexusMem] Stored: \"%s\"" % fact[:120]]
+    lines = ["[AMS] Stored: \"%s\"" % fact[:120]]
     if cut:
-        lines.append("[NexusMem] The note was longer than %d characters; only the "
+        lines.append("[AMS] The note was longer than %d characters; only the "
                      "first %d were stored." % (store_io.MAX_CONTENT, store_io.MAX_CONTENT))
     actions.record("note-stored", "hook/prompt", id=saved["id"])
     return lines
@@ -172,7 +172,7 @@ def found_by(prompt, notes, by):
             # Imported here, after the note is saved: with 33 hooks starting at once
             # on a large store, the start-up of every module the recall needs held
             # the save back until the hook's time limit killed some of them.
-            from nexusmem import recall
+            from aereolabs_memory import recall
             box["found"] = recall.recall(prompt, entries=notes)
         except BaseException as ex:
             box["error"] = ex
@@ -211,7 +211,7 @@ def run(started=None):
     try:
         main(started)
     except config.UnsafeDataDir as ex:
-        print("nexusmem: %s" % ex, file=sys.stderr)
+        print("aereolabs-memory: %s" % ex, file=sys.stderr)
     except Exception as ex:  # a memory failure must never break the session
         store_io.log_error("user_prompt_submit", ex)
     return 0

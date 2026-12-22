@@ -15,11 +15,11 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import config, ranking, recall, store_io  # noqa: E402
+from aereolabs_memory import config, ranking, recall, store_io  # noqa: E402
 
 try:
     import numpy as np
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -135,7 +135,7 @@ class KeywordRecall(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name})
         env.start()
         self.addCleanup(env.stop)
         no_service = mock.patch.object(recall, "via_service", return_value=None)
@@ -191,7 +191,7 @@ class NewestWins(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name})
         env.start()
         self.addCleanup(env.stop)
 
@@ -269,7 +269,7 @@ class ServiceRecall(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        for p in (mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name}),
+        for p in (mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name}),
                   mock.patch.object(embed_service, "embed", _topic_embed)):
             p.start()
             self.addCleanup(p.stop)
@@ -333,7 +333,7 @@ class ServiceAbstains(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name})
         env.start()
         self.addCleanup(env.stop)
         embed_service._vec_cache.clear()

@@ -85,8 +85,8 @@ class RememberThenRecall(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.store = os.path.join(self._tmp.name, hook.config.STORE_FILE)
-        self._patches = [mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name}),
-                         mock.patch("nexusmem.recall.via_service", return_value=None)]
+        self._patches = [mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name}),
+                         mock.patch("aereolabs_memory.recall.via_service", return_value=None)]
         for p in self._patches:
             p.start()
         with open(self.store, "w", encoding="utf-8") as f:
@@ -107,7 +107,7 @@ class RememberThenRecall(unittest.TestCase):
     def test_the_hook_loads_the_recall_only_after_the_note_is_saved(self):
         code = ("import importlib.util, sys; spec = importlib.util.spec_from_file_location("
                 "'h', sys.argv[1]); h = importlib.util.module_from_spec(spec); "
-                "spec.loader.exec_module(h); print('nexusmem.recall' in sys.modules)")
+                "spec.loader.exec_module(h); print('aereolabs_memory.recall' in sys.modules)")
         out = subprocess.run([sys.executable, "-c", code, os.path.join(ROOT, "hooks", "user_prompt_submit.py")],
                              capture_output=True, text=True, timeout=60)
         self.assertEqual(out.stdout.strip(), "False", out.stderr)
@@ -175,8 +175,8 @@ class RememberHook(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = self._tmp.name
         self.store = os.path.join(self.dir, hook.config.STORE_FILE)
-        self._patches = [mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir}),
-                         mock.patch("nexusmem.recall.recall", return_value=([], "keyword"))]
+        self._patches = [mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir}),
+                         mock.patch("aereolabs_memory.recall.recall", return_value=([], "keyword"))]
         for p in self._patches:
             p.start()
 
@@ -227,7 +227,7 @@ class RememberHook(unittest.TestCase):
 
     def test_a_hook_that_saved_its_note_too_late_skips_the_recall_and_says_so(self):
         with mock.patch.object(hook, "RECALL_WITHIN", 0.0), \
-                mock.patch("nexusmem.recall.recall") as recall:
+                mock.patch("aereolabs_memory.recall.recall") as recall:
             said = self._run("remember that the staging server restarts every night")
         recall.assert_not_called()
         self.assertIn("Stored:", said)
@@ -245,7 +245,7 @@ class RememberHook(unittest.TestCase):
 
         began = time.monotonic()
         with mock.patch.object(hook, "RECALL_WITHIN", 0.5), \
-                mock.patch("nexusmem.recall.recall", side_effect=slow):
+                mock.patch("aereolabs_memory.recall.recall", side_effect=slow):
             said = self._run("remember that the staging server restarts every night")
         self.assertLess(time.monotonic() - began, 3.0)
         self.assertIn("Stored:", said)

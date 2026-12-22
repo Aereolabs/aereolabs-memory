@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from nexusmem import backup, config, ranking, recall, store_io
+from aereolabs_memory import backup, config, ranking, recall, store_io
 
 NOTES = [
     "The deploy script needs Node 22; it fails on Node 20 with a fetch error.",
@@ -32,7 +32,7 @@ class KeywordIndex(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.dir = self._tmp.name
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir})
         env.start()
         self.addCleanup(env.stop)
         self.index = os.path.join(self.dir, "keyword-index.json")

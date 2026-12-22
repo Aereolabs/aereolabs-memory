@@ -25,7 +25,7 @@ from . import config
 KEY_FILE = "service_key"
 WINDOW = 30  # seconds a signed request stays valid
 KEY_WAIT = 1.0  # seconds to wait for a key another service has just created
-H_TIME, H_NONCE, H_SIG = "X-NexusMem-Time", "X-NexusMem-Nonce", "X-NexusMem-Auth"
+H_TIME, H_NONCE, H_SIG = "X-Aereolabs-Memory-Time", "X-Aereolabs-Memory-Nonce", "X-Aereolabs-Memory-Auth"
 _KEY_RE = re.compile(r"[0-9a-f]{64}")
 _TIME_RE = re.compile(r"[0-9]{1,12}")
 _NONCE_RE = re.compile(r"[0-9a-f]{32}")

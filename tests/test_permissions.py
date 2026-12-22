@@ -21,7 +21,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import cli, config, store_io  # noqa: E402
+from aereolabs_memory import cli, config, store_io  # noqa: E402
 
 
 def _hook(name):
@@ -45,7 +45,7 @@ class Permissions(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = os.path.join(self._tmp.name, "data")
         self._umask = os.umask(0o022)
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir})
         self._env.start()
 
     def tearDown(self):
@@ -110,7 +110,7 @@ class Permissions(unittest.TestCase):
 
     def test_link_written_with_a_trailing_slash_is_refused_too(self):
         target = self._link_to(0o755)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir + os.sep}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir + os.sep}):
             with self.assertRaises(config.UnsafeDataDir):
                 config.data_dir()
         self.assertEqual(_mode(target), 0o755)
@@ -132,7 +132,7 @@ class Permissions(unittest.TestCase):
 
     def test_a_link_in_a_folder_above_is_refused_and_nothing_is_changed(self):
         data, through = self._behind_a_parent_link(0o755)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": through}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": through}):
             with self.assertRaises(config.UnsafeDataDir) as cm:
                 config.data_dir()
         self.assertIn("parent-link", str(cm.exception))
@@ -141,7 +141,7 @@ class Permissions(unittest.TestCase):
 
     def test_a_closed_folder_of_ours_behind_a_link_above_is_accepted(self):
         data, through = self._behind_a_parent_link(0o700)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": through}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": through}):
             store_io.append(store_io.new_entry("a note stored through a link above"))
         self.assertEqual(sorted(os.listdir(data)), STORE_AND_LOCK)
 
@@ -151,7 +151,7 @@ class Permissions(unittest.TestCase):
         os.chmod(real, 0o755)
         os.symlink(real, os.path.join(self._tmp.name, "parent-link"))
         through = os.path.join(self._tmp.name, "parent-link", "data")
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": through}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": through}):
             with self.assertRaises(config.UnsafeDataDir) as cm:
                 config.data_dir()
         self.assertIn("parent-link", str(cm.exception))
@@ -164,7 +164,7 @@ class Permissions(unittest.TestCase):
         os.chmod(real, 0o700)
         os.symlink(real, os.path.join(self._tmp.name, "parent-link"))
         through = os.path.join(self._tmp.name, "parent-link", "data")
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": through}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": through}):
             store_io.append(store_io.new_entry("a note stored in a folder made through a link"))
         self.assertEqual(sorted(os.listdir(os.path.join(real, "data"))), STORE_AND_LOCK)
 
@@ -189,7 +189,7 @@ class Permissions(unittest.TestCase):
 
     def test_a_checked_model_folder_swapped_for_a_link_is_refused_on_the_next_call(self):
         cache = self._model_cache(0o700)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_MODEL_CACHE": cache}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_MODEL_CACHE": cache}):
             self.assertEqual(config.model_cache_dir(), cache)
             other = self._swap_for_a_link_to_an_open_folder(cache)
             with self.assertRaises(config.UnsafeDataDir):
@@ -266,7 +266,7 @@ class Permissions(unittest.TestCase):
                 shared = self._folder("shared", mode=mode)
                 link = os.path.join(shared, "data")
                 os.symlink(target, link)
-                with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": link}):
+                with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": link}):
                     with self.assertRaises(config.UnsafeDataDir) as cm:
                         config.data_dir()
                 self.assertIn("can be written by other users", str(cm.exception))
@@ -276,14 +276,14 @@ class Permissions(unittest.TestCase):
 
     def test_a_folder_is_not_made_in_a_folder_others_can_write(self):
         shared = self._folder("shared", mode=0o777)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": os.path.join(shared, "data")}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": os.path.join(shared, "data")}):
             with self.assertRaises(config.UnsafeDataDir):
                 config.data_dir()
         self.assertEqual(os.listdir(shared), [])
 
     def test_a_closed_folder_in_a_sticky_folder_like_tmp_is_accepted(self):
         sticky = self._folder("sticky", mode=0o1777)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": os.path.join(sticky, "data")}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": os.path.join(sticky, "data")}):
             store_io.append(store_io.new_entry("a note stored in a folder inside a sticky one"))
         self.assertEqual(sorted(os.listdir(os.path.join(sticky, "data"))), STORE_AND_LOCK)
 
@@ -311,7 +311,7 @@ class Permissions(unittest.TestCase):
 
     def test_model_folder_we_own_that_is_open_is_closed(self):
         cache = self._model_cache(0o755)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_MODEL_CACHE": cache}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_MODEL_CACHE": cache}):
             self.assertEqual(config.model_cache_dir(), cache)
         self.assertEqual(_mode(cache), 0o700)
         with open(os.path.join(self.dir, config.ERROR_LOG), encoding="utf-8") as f:
@@ -319,7 +319,7 @@ class Permissions(unittest.TestCase):
 
     def test_model_folder_of_another_user_is_refused(self):
         cache = self._model_cache(0o700)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_MODEL_CACHE": cache}), \
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_MODEL_CACHE": cache}), \
                 self._as_another_user(), self.assertRaises(config.UnsafeDataDir):
             config.model_cache_dir()
 
@@ -327,7 +327,7 @@ class Permissions(unittest.TestCase):
         target = self._model_cache(0o755)
         link = os.path.join(self._tmp.name, "models-link")
         os.symlink(target, link)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_MODEL_CACHE": link}), \
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_MODEL_CACHE": link}), \
                 self.assertRaises(config.UnsafeDataDir):
             config.model_cache_dir()
         self.assertEqual(_mode(target), 0o755)
@@ -403,7 +403,7 @@ class LinkSwappedWhileUsed(unittest.TestCase):
         t = threading.Thread(target=swapping)
         t.start()
         try:
-            with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": data_dir}):
+            with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": data_dir}):
                 for i in range(self.ROUNDS):
                     with contextlib.suppress(OSError, config.UnsafeDataDir, store_io.StoreBusy):
                         store_io.append(store_io.new_entry("note %d of the owner" % i))

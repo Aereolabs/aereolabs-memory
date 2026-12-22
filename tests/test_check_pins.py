@@ -34,7 +34,7 @@ class CheckPins(unittest.TestCase):
         self.assertIn("FAIL pip", out)
 
     def test_missing_package_fails(self):
-        code, out = self.run_on("no-such-package-nexusmem==1.0\n")
+        code, out = self.run_on("no-such-package-aereolabs-memory==1.0\n")
         self.assertEqual(code, 1)
         self.assertIn("installed None", out)
 

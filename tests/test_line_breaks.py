@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import cli, store_io  # noqa: E402
+from aereolabs_memory import cli, store_io  # noqa: E402
 
 # Every character str.splitlines() breaks on.
 SEPARATORS = ["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"]
@@ -27,13 +27,13 @@ SEPARATORS = ["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\
 def _env(data_dir):
     env = dict(os.environ)
     env.update({
-        "NEXUSMEM_DIR": data_dir,
-        "NEXUSMEM_EMBED_HOST": "192.0.2.1",  # TEST-NET-1: never contacted
-        "NEXUSMEM_RECALL_TOP": "20",
-        "NEXUSMEM_SESSION_TOP": "50",
+        "AEREOLABS_MEMORY_DIR": data_dir,
+        "AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1",  # TEST-NET-1: never contacted
+        "AEREOLABS_MEMORY_RECALL_TOP": "20",
+        "AEREOLABS_MEMORY_SESSION_TOP": "50",
         "PYTHONIOENCODING": "utf-8",
     })
-    env.pop("NEXUSMEM_DISABLED", None)
+    env.pop("AEREOLABS_MEMORY_DISABLED", None)
     return env
 
 
@@ -101,7 +101,7 @@ class LineBreaks(unittest.TestCase):
         self._write_raw_store()
         ctx = _run_hook("session_start.py", self.dir, {"cwd": os.path.join(self.dir, "alpha")})
         ctx, last = ctx.rsplit("\n", 1)
-        self.assertTrue(last.startswith("[NexusMem] How to save a rule or decision:"), last)
+        self.assertTrue(last.startswith("[AMS] How to save a rule or decision:"), last)
         self._assert_one_line_per_note(ctx, len(SEPARATORS))
 
 

@@ -5,8 +5,8 @@ reports as stored is in the store once, every other note was reported as not
 saved, and no line of the store is broken.
 
 Run from the repository root:  python -m unittest discover -s tests
-To repeat a bigger run, set NEXUSMEM_LOAD to "agents,notes", for example
-NEXUSMEM_LOAD=16,50; add ",0" (NEXUSMEM_LOAD=16,50,0) to run the agents with no
+To repeat a bigger run, set AEREOLABS_MEMORY_LOAD to "agents,notes", for example
+AEREOLABS_MEMORY_LOAD=16,50; add ",0" (AEREOLABS_MEMORY_LOAD=16,50,0) to run the agents with no
 process removing and pinning notes. The counts are printed at the end.
 """
 import contextlib
@@ -25,9 +25,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import cli, config, store_io  # noqa: E402
+from aereolabs_memory import cli, config, store_io  # noqa: E402
 
-LOAD = [int(x) for x in (os.environ.get("NEXUSMEM_LOAD") or "8,10").split(",")]
+LOAD = [int(x) for x in (os.environ.get("AEREOLABS_MEMORY_LOAD") or "8,10").split(",")]
 
 
 def unused_port():
@@ -45,7 +45,7 @@ root, n = sys.argv[1], int(sys.argv[2])
 sys.path.insert(0, os.path.join(root, "hooks"))
 sys.path.insert(0, root)
 import user_prompt_submit as hook
-agent = os.environ["NEXUSMEM_AGENT"]
+agent = os.environ["AEREOLABS_MEMORY_AGENT"]
 said = {"stored": [], "not_saved": [], "other": []}
 for i in range(n):
     fact = "%s keeps note %d about the build step for later" % (agent, i)
@@ -53,9 +53,9 @@ for i in range(n):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         hook.run()
-    if "[NexusMem] Stored:" in out.getvalue():
+    if "[AMS] Stored:" in out.getvalue():
         said["stored"].append(fact)
-    elif "[NexusMem] Not saved" in out.getvalue():
+    elif "[AMS] Not saved" in out.getvalue():
         said["not_saved"].append(fact)
     else:
         said["other"].append(fact)
@@ -65,7 +65,7 @@ print(json.dumps(said))
 REWRITER = r"""
 import contextlib, io, json, sys
 sys.path.insert(0, sys.argv[1])
-from nexusmem import cli
+from aereolabs_memory import cli
 codes = []
 for k, i in enumerate(json.loads(sys.argv[2])):
     with contextlib.redirect_stdout(io.StringIO()):
@@ -89,10 +89,10 @@ class SeveralAgents(unittest.TestCase):
         victims = [store_io.append(store_io.new_entry("old note number %d to remove" % i,
                                                       tag="victim"), self.store)["id"]
                    for i in range(VICTIMS)]
-        env = dict(os.environ, NEXUSMEM_DIR=self.dir, NEXUSMEM_EMBED_PORT=unused_port())
-        env.pop("NEXUSMEM_DISABLED", None)
+        env = dict(os.environ, AEREOLABS_MEMORY_DIR=self.dir, AEREOLABS_MEMORY_EMBED_PORT=unused_port())
+        env.pop("AEREOLABS_MEMORY_DISABLED", None)
         agents = [subprocess.Popen([sys.executable, "-c", AGENT, ROOT, str(NOTES)],
-                                   env=dict(env, NEXUSMEM_AGENT="agent%d" % a),
+                                   env=dict(env, AEREOLABS_MEMORY_AGENT="agent%d" % a),
                                    stdout=subprocess.PIPE, text=True)
                   for a in range(AGENTS)]
         rewriters = [subprocess.Popen([sys.executable, "-c", REWRITER, ROOT, json.dumps(victims)],
@@ -143,7 +143,7 @@ out = io.StringIO()
 start = time.monotonic()
 with contextlib.redirect_stdout(out):
     hook.run()
-print(json.dumps({"fact": fact, "stored": "[NexusMem] Stored:" in out.getvalue(),
+print(json.dumps({"fact": fact, "stored": "[AMS] Stored:" in out.getvalue(),
                   "seconds": time.monotonic() - start, "out": out.getvalue()}))
 """
 
@@ -153,11 +153,11 @@ def hooks_at_once(data, count, fact=None):
     released at the same moment, each storing its own note or all `fact`. Gives what
     each said, as ONE_NOTE prints it."""
     with tempfile.TemporaryDirectory() as gate:
-        env = dict(os.environ, NEXUSMEM_DIR=data, NEXUSMEM_EMBED_PORT=unused_port())
-        env.pop("NEXUSMEM_DISABLED", None)
+        env = dict(os.environ, AEREOLABS_MEMORY_DIR=data, AEREOLABS_MEMORY_EMBED_PORT=unused_port())
+        env.pop("AEREOLABS_MEMORY_DISABLED", None)
         procs = [subprocess.Popen([sys.executable, "-c", ONE_NOTE, ROOT, gate, str(n)]
                                   + ([fact] if fact else []),
-                                  env=dict(env, NEXUSMEM_AGENT="agent%d" % n),
+                                  env=dict(env, AEREOLABS_MEMORY_AGENT="agent%d" % n),
                                   stdout=subprocess.PIPE, text=True)
                  for n in range(count)]
         try:
@@ -235,7 +235,7 @@ root = sys.argv[1]
 sys.path.insert(0, os.path.join(root, "hooks"))
 sys.path.insert(0, root)
 import user_prompt_submit as hook
-from nexusmem import recall
+from aereolabs_memory import recall
 
 def slow(*args, **kwargs):
     time.sleep(6)
@@ -253,8 +253,8 @@ class SlowRecallInARealProcess(unittest.TestCase):
 
     def test_the_process_ends_without_waiting_for_a_dropped_recall(self):
         with tempfile.TemporaryDirectory() as data:
-            env = dict(os.environ, NEXUSMEM_DIR=data, NEXUSMEM_EMBED_PORT=unused_port())
-            env.pop("NEXUSMEM_DISABLED", None)
+            env = dict(os.environ, AEREOLABS_MEMORY_DIR=data, AEREOLABS_MEMORY_EMBED_PORT=unused_port())
+            env.pop("AEREOLABS_MEMORY_DISABLED", None)
             began = time.monotonic()
             done = subprocess.run([sys.executable, "-c", SLOW_RECALL, ROOT], env=env,
                                   input=json.dumps({"prompt": "remember that the staging "
@@ -287,8 +287,8 @@ class BriefRefusals(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = self._tmp.name
         self.store = os.path.join(self.dir, config.STORE_FILE)
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir,
-                                                "NEXUSMEM_EMBED_PORT": unused_port()})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir,
+                                                "AEREOLABS_MEMORY_EMBED_PORT": unused_port()})
         self._env.start()
 
     def tearDown(self):
@@ -309,7 +309,7 @@ class BriefRefusals(unittest.TestCase):
                              ["the build runs on Fridays"])
 
     def test_the_hook_says_not_saved_when_the_store_cannot_be_read(self):
-        with mock.patch("nexusmem.recall.recall", return_value=([], "keyword")), \
+        with mock.patch("aereolabs_memory.recall.recall", return_value=([], "keyword")), \
                 mock.patch.object(hook.store_io, "_open_store",
                                   side_effect=PermissionError(13, "Permission denied")):
             said = self._run("remember that the build runs on Fridays")
@@ -317,7 +317,7 @@ class BriefRefusals(unittest.TestCase):
         self.assertNotIn("Stored:", said)
 
     def test_the_hook_says_stored_when_recall_fails_after_the_write(self):
-        with mock.patch("nexusmem.recall.recall",
+        with mock.patch("aereolabs_memory.recall.recall",
                                side_effect=PermissionError(13, "Permission denied")):
             said = self._run("remember that the build runs on Fridays")
         self.assertIn("Stored:", said)
@@ -359,8 +359,8 @@ class SameNoteAtOnce(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.store = os.path.join(self._tmp.name, config.STORE_FILE)
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name,
-                                                "NEXUSMEM_EMBED_PORT": unused_port()})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name,
+                                                "AEREOLABS_MEMORY_EMBED_PORT": unused_port()})
         self._env.start()
         real_lock, done = store_io.store_lock, []
 
@@ -385,7 +385,7 @@ class SameNoteAtOnce(unittest.TestCase):
 
     def test_the_hook_stores_a_note_another_agent_just_stored_once(self):
         out = io.StringIO()
-        with mock.patch("nexusmem.recall.recall", return_value=([], "keyword")), \
+        with mock.patch("aereolabs_memory.recall.recall", return_value=([], "keyword")), \
                 mock.patch.object(sys, "stdin", io.StringIO(json.dumps(
                     {"prompt": "remember that " + self.NOTE}))), \
                 contextlib.redirect_stdout(out):

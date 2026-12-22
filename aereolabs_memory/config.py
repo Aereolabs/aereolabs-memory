@@ -1,17 +1,17 @@
 # Copyright (c) 2026 Aereo Labs Ltd
 """All paths and settings come from environment variables, with safe defaults.
 
-NEXUSMEM_DIR          data directory (store, logs, locks). Default: ~/.nexusmem
-NEXUSMEM_MODEL_CACHE  where the embedding model is kept. Default: $NEXUSMEM_DIR/models
-NEXUSMEM_MODEL        fastembed model name. Default: multilingual MiniLM (384 dims)
-NEXUSMEM_EMBED_HOST   embedding service host. Default: 127.0.0.1 (keep it local)
-NEXUSMEM_EMBED_PORT   embedding service port, 1 to 65535. Default: 5057
-NEXUSMEM_AGENT        optional label stored with each new memory. Default: shared
-NEXUSMEM_RECALL_TOP   memories injected per prompt. Default: 5
-NEXUSMEM_SESSION_TOP  memories shown at session start. Default: 10 (1 to 50)
-NEXUSMEM_DISABLED     set to 1 to make every hook a no-op
-NEXUSMEM_AUTO_SAVE    set to 0 to stop saving facts at context compaction. Default: on
-NEXUSMEM_ACTIONS_LOG  set to 0 to stop writing the action log (actions.log)
+AEREOLABS_MEMORY_DIR          data directory (store, logs, locks). Default: ~/.aereolabs-memory
+AEREOLABS_MEMORY_MODEL_CACHE  where the embedding model is kept. Default: $AEREOLABS_MEMORY_DIR/models
+AEREOLABS_MEMORY_MODEL        fastembed model name. Default: multilingual MiniLM (384 dims)
+AEREOLABS_MEMORY_EMBED_HOST   embedding service host. Default: 127.0.0.1 (keep it local)
+AEREOLABS_MEMORY_EMBED_PORT   embedding service port, 1 to 65535. Default: 5057
+AEREOLABS_MEMORY_AGENT        optional label stored with each new memory. Default: shared
+AEREOLABS_MEMORY_RECALL_TOP   memories injected per prompt. Default: 5
+AEREOLABS_MEMORY_SESSION_TOP  memories shown at session start. Default: 10 (1 to 50)
+AEREOLABS_MEMORY_DISABLED     set to 1 to make every hook a no-op
+AEREOLABS_MEMORY_AUTO_SAVE    set to 0 to stop saving facts at context compaction. Default: on
+AEREOLABS_MEMORY_ACTIONS_LOG  set to 0 to stop writing the action log (actions.log)
 """
 import errno
 import os
@@ -27,7 +27,7 @@ ACTIONS_LOG = "actions.log"
 BACKUP_STATE = "backup-state.json"
 ANCHOR_SUFFIX = ".anchor"  # <backup copy>.anchor
 COPY_NAME_RE = re.compile(r"^store-(\d{8}-\d{6})(?:-(\d{1,3}))?\.jsonl\Z")
-SERVICE_ID = "nexusmem-embed/2"  # sent by the service, checked by the hooks
+SERVICE_ID = "aereolabs-memory-embed/2"  # sent by the service, checked by the hooks
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")  # the service listens on IPv4 only
 
@@ -59,7 +59,7 @@ class UnsafeFile(UnsafeDataDir, OSError):
 
 
 def data_dir():
-    d = os.environ.get("NEXUSMEM_DIR") or os.path.join(os.path.expanduser("~"), ".nexusmem")
+    d = os.environ.get("AEREOLABS_MEMORY_DIR") or os.path.join(os.path.expanduser("~"), ".aereolabs-memory")
     return private_dir(d, "data folder", os.path.join(d, STORE_FILE))
 
 
@@ -192,43 +192,43 @@ def store_path():
 
 
 def model_cache_dir():
-    d = os.environ.get("NEXUSMEM_MODEL_CACHE") or os.path.join(data_dir(), "models")
+    d = os.environ.get("AEREOLABS_MEMORY_MODEL_CACHE") or os.path.join(data_dir(), "models")
     return private_dir(d, "model folder")
 
 
 def model_name():
-    return os.environ.get("NEXUSMEM_MODEL") or DEFAULT_MODEL
+    return os.environ.get("AEREOLABS_MEMORY_MODEL") or DEFAULT_MODEL
 
 
 def embed_host():
-    return os.environ.get("NEXUSMEM_EMBED_HOST") or "127.0.0.1"
+    return os.environ.get("AEREOLABS_MEMORY_EMBED_HOST") or "127.0.0.1"
 
 
 def embed_port():
     try:
-        port = int(os.environ.get("NEXUSMEM_EMBED_PORT") or 5057)
+        port = int(os.environ.get("AEREOLABS_MEMORY_EMBED_PORT") or 5057)
     except ValueError:
         return 5057
     return port if 1 <= port <= 65535 else 5057
 
 
 def agent_label():
-    return (os.environ.get("NEXUSMEM_AGENT") or "").strip().lower() or "shared"
+    return (os.environ.get("AEREOLABS_MEMORY_AGENT") or "").strip().lower() or "shared"
 
 
 def recall_top():
     try:
-        return max(1, min(20, int(os.environ.get("NEXUSMEM_RECALL_TOP") or 5)))
+        return max(1, min(20, int(os.environ.get("AEREOLABS_MEMORY_RECALL_TOP") or 5)))
     except ValueError:
         return 5
 
 
 def disabled():
-    return os.environ.get("NEXUSMEM_DISABLED", "").strip() in ("1", "true", "yes")
+    return os.environ.get("AEREOLABS_MEMORY_DISABLED", "").strip() in ("1", "true", "yes")
 
 
 def auto_save():
-    return os.environ.get("NEXUSMEM_AUTO_SAVE", "").strip().lower() not in ("0", "false", "no", "off")
+    return os.environ.get("AEREOLABS_MEMORY_AUTO_SAVE", "").strip().lower() not in ("0", "false", "no", "off")
 
 
 def _folder_fd(path, ours):
@@ -274,7 +274,7 @@ def _regular_only(fd):
 
 
 def open_ours(path, flags, mode=0o600):
-    """os.open for a file nexusmem keeps (store, locks, logs, key, copies, temps).
+    """os.open for a file aereolabs-memory keeps (store, locks, logs, key, copies, temps).
     On POSIX it is opened by name from its folder's descriptor (see folder_fd), never
     through a link at that name: a link swapped in after the folder was checked is
     not followed, the open fails. On Windows a link at that name is refused too.

@@ -18,11 +18,11 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import config  # noqa: E402
+from aereolabs_memory import config  # noqa: E402
 
 try:
     import numpy  # noqa: F401
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -44,8 +44,8 @@ class ModelCheck(unittest.TestCase):
         fake = types.ModuleType("fastembed")
         fake.TextEmbedding = self._fake_text_embedding
         self._patches = [
-            mock.patch.dict(os.environ, {"NEXUSMEM_DIR": os.path.join(self._tmp.name, "data"),
-                                         "NEXUSMEM_MODEL": NAME}),
+            mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": os.path.join(self._tmp.name, "data"),
+                                         "AEREOLABS_MEMORY_MODEL": NAME}),
             mock.patch.dict(config.MODEL_SHA256, {NAME: PINS}),
             mock.patch.dict(sys.modules, {"fastembed": fake}),
             mock.patch.object(embed_service, "_model", None),

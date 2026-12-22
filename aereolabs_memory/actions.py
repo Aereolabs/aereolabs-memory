@@ -18,7 +18,7 @@ can delete it or write a whole new chain. Lines removed from the end, or a
 change to the last line, leave the chain whole: only the fingerprint each backup
 keeps of the log (a <copy>.anchor file next to the copy) shows those.
 
-NEXUSMEM_ACTIONS_LOG=0 turns it off.
+AEREOLABS_MEMORY_ACTIONS_LOG=0 turns it off.
 """
 import contextlib
 import hashlib
@@ -38,7 +38,7 @@ _FIELDS = ("at", "action", "by", "details", "prev")
 
 
 def enabled():
-    return (os.environ.get("NEXUSMEM_ACTIONS_LOG") or "").strip().lower() not in (
+    return (os.environ.get("AEREOLABS_MEMORY_ACTIONS_LOG") or "").strip().lower() not in (
         "0", "off", "false", "no")
 
 

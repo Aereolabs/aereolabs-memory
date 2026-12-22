@@ -14,7 +14,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import config, store_io  # noqa: E402
+from aereolabs_memory import config, store_io  # noqa: E402
 
 
 class Logs(unittest.TestCase):
@@ -22,7 +22,7 @@ class Logs(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.dir})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.dir})
         env.start()
         self.addCleanup(env.stop)
         small = mock.patch.object(store_io, "LOG_MAX_BYTES", 200)

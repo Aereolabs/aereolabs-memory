@@ -18,15 +18,15 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import cli, config, store_io  # noqa: E402
+from aereolabs_memory import cli, config, store_io  # noqa: E402
 
 
 class CorruptStore(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name,
-                                           "NEXUSMEM_EMBED_HOST": "192.0.2.1"})
+        env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name,
+                                           "AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1"})
         env.start()
         self.addCleanup(env.stop)
         self.store = config.store_path()

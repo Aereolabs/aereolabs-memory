@@ -1,6 +1,6 @@
 name: publish
 
-# Pushing the tag v0.1.1 builds the wheel of the tagged commit, checks it
+# Pushing the tag v0.2.0 builds the wheel of the tagged commit, checks it
 # against PYPI-SHA256SUMS, which is inside the signed release (this folder is
 # not), and only then uploads it to PyPI with Trusted Publishing: no PyPI token
 # is stored here. The sdist is not uploaded: its gzip header and generated files
@@ -8,7 +8,7 @@ name: publish
 on:
   push:
     tags:
-      - "v0.1.1"
+      - "v0.2.0"
 
 permissions: {}
 
@@ -24,12 +24,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: The tag is v0.1.1, on this commit, and pyproject.toml says 0.1.1
+      - name: The tag is v0.2.0, on this commit, and pyproject.toml says 0.2.0
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = "refs/tags/v0.1.1"
+          test "$GITHUB_REF" = "refs/tags/v0.2.0"
           test "$(git rev-parse 'HEAD^{commit}')" = "$GITHUB_SHA"
-          grep -qx 'version = "0.1.1"' pyproject.toml
+          grep -qx 'version = "0.2.0"' pyproject.toml
 
       - name: Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

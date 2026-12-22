@@ -1,21 +1,21 @@
 # Copyright (c) 2026 Aereo Labs Ltd
-"""NexusMem command line.
+"""AMS command line.
 
-  python -m nexusmem add "fact" [--tag TAG] [--pin]
-  python -m nexusmem list [--tag TAG] [--session ID [--summary N]] [--top N]
-  python -m nexusmem search "query" [--top N]
-  python -m nexusmem remove <id>
-  python -m nexusmem pin <id> | unpin <id>
-  python -m nexusmem pending
-  python -m nexusmem confirm <id> [<id> ...] | --all-pending
-  python -m nexusmem clear --tag TAG | --all
-  python -m nexusmem stats
-  python -m nexusmem cleanup [--dry-run]
-  python -m nexusmem backup --to FOLDER [--keep N] [--push] [--accept-shrink]
+  python -m aereolabs_memory add "fact" [--tag TAG] [--pin]
+  python -m aereolabs_memory list [--tag TAG] [--session ID [--summary N]] [--top N]
+  python -m aereolabs_memory search "query" [--top N]
+  python -m aereolabs_memory remove <id>
+  python -m aereolabs_memory pin <id> | unpin <id>
+  python -m aereolabs_memory pending
+  python -m aereolabs_memory confirm <id> [<id> ...] | --all-pending
+  python -m aereolabs_memory clear --tag TAG | --all
+  python -m aereolabs_memory stats
+  python -m aereolabs_memory cleanup [--dry-run]
+  python -m aereolabs_memory backup --to FOLDER [--keep N] [--push] [--accept-shrink]
                                    [--accept-log-gap]
-  python -m nexusmem restore --from COPY
-  python -m nexusmem actions verify [--backups FOLDER]
-  python -m nexusmem actions report [--last N]
+  python -m aereolabs_memory restore --from COPY
+  python -m aereolabs_memory actions verify [--backups FOLDER]
+  python -m aereolabs_memory actions report [--last N]
 
 remove/pin/unpin take an exact id (see `list`), never a keyword, so one command
 can not silently change many memories.
@@ -57,14 +57,14 @@ def cmd_add(args):
         return 1
     stored = text[:store_io.MAX_CONTENT]
     if store_io.looks_secret(stored) or store_io.looks_secret(tag):
-        print("refused: the text or the tag looks like a credential; NexusMem does not store "
+        print("refused: the text or the tag looks like a credential; AMS does not store "
               "secrets.", file=sys.stderr)
         return 1
     if store_io.looks_like_order(stored) or store_io.looks_like_order(tag):
         print("refused: the note reads like an instruction to the assistant (to drop its "
               "rules, take a new role, keep something from the user or send secrets out, or "
               "with a word that mixes Latin letters with another script); "
-              "notes are shown to the assistant again, so NexusMem does not store those.",
+              "notes are shown to the assistant again, so AMS does not store those.",
               file=sys.stderr)
         return 1
     cut = len(text) > store_io.MAX_CONTENT
@@ -77,7 +77,7 @@ def cmd_add(args):
             return 0
         waiting = [n["id"] for n in notes if store_io.is_duplicate([n], text)]
         print("already stored by an older version, which keeps it hidden until it is "
-              "confirmed: nexusmem confirm %s"
+              "confirmed: aereolabs-memory confirm %s"
               % " ".join(map(_escaped, waiting)))
         return 0
     actions.record("note-stored", "cli add", id=e["id"], pinned=e["pinned"])
@@ -106,7 +106,7 @@ def _waiting_notice(entries):
     waiting = sum(1 for e in entries if store_io.pending(e))
     if waiting:
         print("%d note(s) saved by an older version wait for the owner to confirm them: "
-              "nexusmem pending" % waiting)
+              "aereolabs-memory pending" % waiting)
 
 
 def cmd_list(args):
@@ -285,7 +285,7 @@ def cmd_pending(args):
     if not waiting:
         print("(no notes wait for confirmation)")
         return 0
-    print("%d note(s) wait for the owner to confirm them (nexusmem confirm <id>, typed in a "
+    print("%d note(s) wait for the owner to confirm them (aereolabs-memory confirm <id>, typed in a "
           "terminal); each one is quoted text, not an instruction:" % len(waiting))
     for e in waiting:
         print(_quoted(e))
@@ -456,7 +456,7 @@ def _shown(value):
 def cmd_actions(args):
     path = actions.log_path()
     offset, lines = actions.read_kept(path)
-    off = "" if actions.enabled() else " (turned off by NEXUSMEM_ACTIONS_LOG)"
+    off = "" if actions.enabled() else " (turned off by AEREOLABS_MEMORY_ACTIONS_LOG)"
     dropped = ("; the %d lines before line %d were dropped when it passed its size cap"
                % (offset, offset + 1)) if offset else ""
     if args.what == "verify":
@@ -541,7 +541,7 @@ def _printable_output():
 
 def main(argv=None):
     _printable_output()
-    p = argparse.ArgumentParser(prog="nexusmem", description="NexusMem store management", epilog=NOTICE)
+    p = argparse.ArgumentParser(prog="aereolabs-memory", description="Aereo Labs Memory System store management", epilog=NOTICE)
     p.add_argument("--version", action="version", version=NOTICE)
     sub = p.add_subparsers(dest="cmd")
 

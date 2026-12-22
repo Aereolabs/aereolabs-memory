@@ -24,11 +24,11 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import auth, config, recall  # noqa: E402
+from aereolabs_memory import auth, config, recall  # noqa: E402
 
 try:
     import numpy  # noqa: F401
-    from nexusmem import embed_service
+    from aereolabs_memory import embed_service
 except ImportError:
     embed_service = None
 
@@ -38,7 +38,7 @@ POSIX = os.name != "nt"
 class _DataDir(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name})
         self._env.start()
 
     def tearDown(self):
@@ -337,7 +337,7 @@ class Service(_DataDir):
 
     def test_the_service_will_not_start_on_ipv6(self):
         for host in ("::1", "[::1]"):
-            with self.subTest(host), mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": host}), \
+            with self.subTest(host), mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": host}), \
                     mock.patch.object(embed_service.store_io, "sweep_orphan_temps") as swept, \
                     contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(embed_service.main(), 1)
@@ -375,8 +375,8 @@ class Service(_DataDir):
             self.assertEqual(self._send("GET", "/health")[0], 401)
 
     def test_the_hooks_use_the_service_on_one_connection(self):
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "127.0.0.1",
-                                          "NEXUSMEM_EMBED_PORT": str(self.port)}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+                                          "AEREOLABS_MEMORY_EMBED_PORT": str(self.port)}):
             res = recall.via_service("where is the staging server", 5, lambda: [RESULT])
         self.assertEqual([r["id"] for r in (res or [])], ["id0"])
         self.assertEqual(self.searches, ["where is the staging server"])
@@ -417,8 +417,8 @@ class Service(_DataDir):
         threading.Thread(target=relay.serve_forever, daemon=True).start()
         self.addCleanup(relay.server_close)
         self.addCleanup(relay.shutdown)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "127.0.0.1",
-                                          "NEXUSMEM_EMBED_PORT": str(relay.server_address[1])}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+                                          "AEREOLABS_MEMORY_EMBED_PORT": str(relay.server_address[1])}):
             self.assertIsNone(recall.via_service("where is the staging server", 5, lambda: [RESULT]))
         self.assertEqual([m for m, _ in seen], ["GET"])
         self.assertEqual(self.searches, [])
@@ -455,9 +455,9 @@ class Service(_DataDir):
     def test_hooks_with_another_data_folder_get_nothing(self):
         other = tempfile.TemporaryDirectory()
         self.addCleanup(other.cleanup)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_DIR": other.name,
-                                          "NEXUSMEM_EMBED_HOST": "127.0.0.1",
-                                          "NEXUSMEM_EMBED_PORT": str(self.port)}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": other.name,
+                                          "AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+                                          "AEREOLABS_MEMORY_EMBED_PORT": str(self.port)}):
             auth.load_key(create=True)
             self.assertIsNone(recall.via_service("where is the staging server", 5, lambda: [RESULT]))
         self.assertEqual(self.searches, [])
@@ -500,8 +500,8 @@ class Crowd(Service):
         return socks
 
     def _recall(self):
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "127.0.0.1",
-                                          "NEXUSMEM_EMBED_PORT": str(self.port)}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+                                          "AEREOLABS_MEMORY_EMBED_PORT": str(self.port)}):
             start = time.monotonic()
             res = recall.via_service("where is the staging server", 5, lambda: [RESULT])
             return res, time.monotonic() - start
@@ -523,8 +523,8 @@ class Crowd(Service):
         res, took = self._recall()
         self.assertIsNone(res)
         self.assertLess(took, 3)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "127.0.0.1",
-                                          "NEXUSMEM_EMBED_PORT": str(self.port)}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+                                          "AEREOLABS_MEMORY_EMBED_PORT": str(self.port)}):
             self.assertEqual(recall.recall("where is the staging server")[1], "keyword")
         for s in socks:
             s.close()
@@ -584,7 +584,7 @@ class PortNotShared(unittest.TestCase):
 class ServiceStart(_DataDir):
     def _main(self):
         server = mock.MagicMock()
-        patches = [mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "127.0.0.1"}),
+        patches = [mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1"}),
                    mock.patch.object(embed_service, "_verifier", None),
                    mock.patch.object(embed_service, "Server", return_value=server),
                    mock.patch.object(embed_service, "get_model"),

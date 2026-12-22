@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Aereo Labs Ltd
 name: Bug report
-description: Something in NexusMem does not work as the README says.
+description: Something in Aereo Labs Memory System (AMS) does not work as the README says.
 labels: [bug]
 body:
   - type: markdown
@@ -47,7 +47,7 @@ body:
       label: Steps to reproduce
       description: Use invented notes, not your own.
       placeholder: |
-        1. python -m nexusmem add "..."
+        1. python -m aereolabs_memory add "..."
         2. ...
     validations:
       required: true

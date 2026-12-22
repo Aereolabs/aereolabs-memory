@@ -44,7 +44,7 @@ def via_service(query, top_n, known, timeout=2.0):
     if host not in config.LOOPBACK_HOSTS:
         if not _warned:
             _warned = True
-            store_io.log_error("recall", "NEXUSMEM_EMBED_HOST is not loopback; keyword recall only")
+            store_io.log_error("recall", "AEREOLABS_MEMORY_EMBED_HOST is not loopback; keyword recall only")
         return None
     try:
         key = auth.load_key()

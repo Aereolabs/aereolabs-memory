@@ -6,7 +6,7 @@
 Do not report a security problem in a public issue, pull request or
 discussion. Use GitHub's private vulnerability reporting instead: the
 "Report a vulnerability" button in the Security tab of this repository, or
-https://github.com/Aereolabs/NexusMem/security/advisories/new. Only you and
+https://github.com/Aereolabs/aereolabs-memory/security/advisories/new. Only you and
 the maintainers can see that report.
 
 Include, as far as you can:
@@ -27,7 +27,7 @@ you make the problem public.
 
 ## Supported versions
 
-Security fixes go to the latest release (currently v0.1.1) and to the `main`
+Security fixes go to the latest release (currently v0.2.0) and to the `main`
 branch.
 
 ## What counts
@@ -50,7 +50,7 @@ For example:
 - getting past the checks on the data folder or `service_key` on Linux or
   macOS;
 - getting past the model fingerprint check or the `SHA256SUMS` of a release;
-- any network request by NexusMem itself other than the model download and,
+- any network request by Aereo Labs Memory System (AMS) itself other than the model download and,
   only when you ask for it with `backup --push`, the check on GitHub that the
   repository is private and the push. Requests that the libraries make on
   their own during the download, described under "Model download" in the
@@ -59,7 +59,7 @@ For example:
 The known limits listed under "Read this first: risks" in the README, such as
 the store not being encrypted or the folder checks not running on Windows, are
 not vulnerabilities by themselves. Neither is a program running as the same
-user as NexusMem reading `service_key` or the notes: the key keeps other users
+user as AMS reading `service_key` or the notes: the key keeps other users
 out, not your own programs. Neither is a credential, or an instruction to the
 assistant, that the pattern checks do not recognise: the README describes
 those checks as best effort. The check for orders is a list of words and
@@ -93,7 +93,7 @@ verb that gives an order; a sentence
 written as a plain fact can still get through, and it is then shown inside the
 recollection frame, so it can still carry something read in the session. Neither is something read in a session, a web page
 included, that reaches memory through the summary the compaction hook saves
-from: the README says it can. NexusMem is not safe against prompt injection;
+from: the README says it can. AMS is not safe against prompt injection;
 its filters are best effort. A note shown without that frame is a
 vulnerability. Neither is a program on the same machine keeping
 the local service busy: any program running on a computer can load a service

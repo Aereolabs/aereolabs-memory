@@ -19,7 +19,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import auth, config, recall, store_io  # noqa: E402
+from aereolabs_memory import auth, config, recall, store_io  # noqa: E402
 
 
 class _Service(http.server.BaseHTTPRequestHandler):
@@ -83,8 +83,8 @@ class RecallSafety(unittest.TestCase):
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        env = {"NEXUSMEM_DIR": self._tmp.name, "NEXUSMEM_EMBED_HOST": "127.0.0.1",
-               "NEXUSMEM_EMBED_PORT": str(self.server.server_address[1])}
+        env = {"AEREOLABS_MEMORY_DIR": self._tmp.name, "AEREOLABS_MEMORY_EMBED_HOST": "127.0.0.1",
+               "AEREOLABS_MEMORY_EMBED_PORT": str(self.server.server_address[1])}
         self._env = mock.patch.dict(os.environ, env)
         self._env.start()
         recall._warned = False
@@ -109,21 +109,21 @@ class RecallSafety(unittest.TestCase):
 
     def test_an_ipv6_host_is_never_contacted_because_the_service_is_ipv4_only(self):
         for host in ("::1", "[::1]"):
-            with self.subTest(host), mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": host}), \
+            with self.subTest(host), mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": host}), \
                     mock.patch.object(recall.http.client, "HTTPConnection") as opened:
                 self.assertIsNone(recall.via_service("where is the staging server", 5, _stored()))
             opened.assert_not_called()
 
     def test_localhost_is_reached_at_127_0_0_1_never_by_name(self):
         real = recall.http.client.HTTPConnection
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "localhost"}), \
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "localhost"}), \
                 mock.patch.object(recall.http.client, "HTTPConnection", side_effect=real) as opened:
             res = recall.via_service("where is the staging server", 5, _stored())
         self.assertEqual([r["id"] for r in (res or [])], ["id0"])
         self.assertEqual({c.args[0] for c in opened.call_args_list}, {"127.0.0.1"})
 
     def test_a_host_that_is_not_loopback_is_never_contacted(self):
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_HOST": "192.0.2.1"}), \
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1"}), \
                 mock.patch.object(recall.http.client, "HTTPConnection") as opened:
             self.assertIsNone(recall.via_service("where is the staging server", 5, _stored()))
             self.assertIsNone(recall.via_service("a second prompt", 5, _stored()))
@@ -184,7 +184,7 @@ class RecallSafety(unittest.TestCase):
                 t.start()
                 port = str(listener.getsockname()[1])
                 began = time.monotonic()
-                with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_PORT": port}):
+                with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_PORT": port}):
                     res = recall.via_service("where is the staging server", 5, _stored(), timeout=0.5)
                 took = time.monotonic() - began
                 stop.set()
@@ -212,7 +212,7 @@ class RecallSafety(unittest.TestCase):
             t = threading.Thread(target=drip, daemon=True)
             t.start()
             began = time.monotonic()
-            with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_PORT": str(listener.getsockname()[1])}):
+            with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_PORT": str(listener.getsockname()[1])}):
                 res = recall.via_service("where is the staging server", 5, _stored(), timeout=0.5)
             took = time.monotonic() - began
             stop.set()
@@ -296,7 +296,7 @@ class RecallSafety(unittest.TestCase):
         # One started before an update and not restarted: it does not know pending
         # notes, so recall goes to keywords, which leave them out.
         kept, waiting = self._two_notes()
-        _Service.reply = {"service": "nexusmem-embed/1", "results": [
+        _Service.reply = {"service": "aereolabs-memory-embed/1", "results": [
             {"id": waiting["id"], "tag": "t", "content": waiting["content"]}]}
         res, mode = recall.recall("where is the staging server", 5)
         self.assertEqual(mode, "keyword")

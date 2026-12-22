@@ -17,13 +17,13 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import cli, config, ranking, recall, store_io  # noqa: E402
+from aereolabs_memory import cli, config, ranking, recall, store_io  # noqa: E402
 
 
 class CliArguments(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self._tmp.name})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self._tmp.name})
         self._env.start()
 
     def tearDown(self):
@@ -247,13 +247,13 @@ class CliArguments(unittest.TestCase):
 
     def test_add_list_and_search_print_any_character_to_a_cp1252_pipe(self):
         # As Windows runs a command whose output goes to a pipe, the way Claude runs it.
-        env = dict(os.environ, NEXUSMEM_DIR=self._tmp.name, PYTHONIOENCODING="cp1252",
-                   NEXUSMEM_EMBED_HOST="192.0.2.1")
-        env.pop("NEXUSMEM_DISABLED", None)
+        env = dict(os.environ, AEREOLABS_MEMORY_DIR=self._tmp.name, PYTHONIOENCODING="cp1252",
+                   AEREOLABS_MEMORY_EMBED_HOST="192.0.2.1")
+        env.pop("AEREOLABS_MEMORY_DISABLED", None)
         note = "deploy \u2192 staging \U0001F680 first"
         for argv in (["add", note], ["add", note], ["list"], ["search", "staging"]):
             with self.subTest(argv):
-                proc = subprocess.run([sys.executable, "-m", "nexusmem"] + argv, cwd=ROOT,
+                proc = subprocess.run([sys.executable, "-m", "aereolabs_memory"] + argv, cwd=ROOT,
                                       env=env, capture_output=True, timeout=60)
                 self.assertEqual(proc.returncode, 0, proc.stderr.decode("cp1252", "replace"))
                 out = proc.stdout.decode("cp1252")
@@ -267,9 +267,9 @@ class CliArguments(unittest.TestCase):
 class PortAndCleaning(unittest.TestCase):
     def test_port_outside_the_range_means_the_default(self):
         for value in ("0", "70000", "-1", "abc"):
-            with self.subTest(value), mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_PORT": value}):
+            with self.subTest(value), mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_PORT": value}):
                 self.assertEqual(config.embed_port(), 5057)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_EMBED_PORT": "6000"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_EMBED_PORT": "6000"}):
             self.assertEqual(config.embed_port(), 6000)
 
     def test_recalled_note_has_no_control_characters_and_is_short(self):

@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "check-release.py")
 FILES = {"README.md": b"read me\n", "hooks/user_prompt_submit.py": b"x = 1\n",
-         "nexusmem/__init__.py": b""}
+         "aereolabs_memory/__init__.py": b""}
 
 
 class CheckRelease(unittest.TestCase):
@@ -53,17 +53,17 @@ class CheckRelease(unittest.TestCase):
         self.assertIn("not in SHA256SUMS: 'hooks/json.py'", done.stderr)
 
     def test_compiled_files_left_by_an_earlier_run_are_refused(self):
-        self._write("nexusmem/__pycache__/store_io.cpython-312.pyc", b"\x00")
+        self._write("aereolabs_memory/__pycache__/store_io.cpython-312.pyc", b"\x00")
         done = self._run()
         self.assertEqual(done.returncode, 1)
-        self.assertIn("nexusmem/__pycache__/store_io.cpython-312.pyc", done.stderr)
+        self.assertIn("aereolabs_memory/__pycache__/store_io.cpython-312.pyc", done.stderr)
 
     def test_left_over_files_are_refused_even_when_listed(self):
         # (file written and listed, name the check reports)
-        for rel, reported in (("nexusmem/__pycache__/store_io.cpython-312.pyc", "nexusmem/__pycache__"),
+        for rel, reported in (("aereolabs_memory/__pycache__/store_io.cpython-312.pyc", "aereolabs_memory/__pycache__"),
                               ("hooks/.DS_Store", "hooks/.DS_Store"),
                               ("README.md.orig", "README.md.orig"),
-                              ("nexusmem/store_io.py~", "nexusmem/store_io.py~")):
+                              ("aereolabs_memory/store_io.py~", "aereolabs_memory/store_io.py~")):
             with self.subTest(rel):
                 self._write(rel, b"\x00")
                 with open(os.path.join(self.dir, "SHA256SUMS"), "a", encoding="utf-8",

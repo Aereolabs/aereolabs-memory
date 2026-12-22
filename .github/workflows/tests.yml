@@ -83,4 +83,4 @@ jobs:
           set -euo pipefail
           ${{ matrix.bin }}/python -m pip install --disable-pip-version-check --no-deps .
           cd "$RUNNER_TEMP"
-          "$GITHUB_WORKSPACE/${{ matrix.bin }}/nexusmem" --version
+          "$GITHUB_WORKSPACE/${{ matrix.bin }}/aereolabs-memory" --version

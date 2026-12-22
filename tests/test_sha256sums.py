@@ -66,7 +66,7 @@ class Sha256Sums(unittest.TestCase):
 
     def test_left_over_files_are_refused(self):
         for rel in ("sub/__pycache__/c.cpython-312.pyc", "a.txt~", "sub/Thumbs.db",
-                    "nexusmem.egg-info/PKG-INFO"):
+                    "aereolabs_memory.egg-info/PKG-INFO"):
             with self.subTest(rel):
                 path = os.path.join(self.dir, *rel.split("/"))
                 os.makedirs(os.path.dirname(path), exist_ok=True)

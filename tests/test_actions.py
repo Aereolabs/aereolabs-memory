@@ -22,7 +22,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import actions, backup, cli, config, store_io  # noqa: E402
+from aereolabs_memory import actions, backup, cli, config, store_io  # noqa: E402
 
 SECRET = "the vault code is quartz-zulu and the staging password is hunter2"
 
@@ -41,10 +41,10 @@ class Base(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.data = os.path.join(self._tmp.name, "data")
         self.dest = os.path.join(self._tmp.name, "copies")
-        self._env = mock.patch.dict(os.environ, {"NEXUSMEM_DIR": self.data,
-                                                 "NEXUSMEM_EMBED_HOST": "192.0.2.1"})
+        self._env = mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_DIR": self.data,
+                                                 "AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1"})
         self._env.start()
-        for k in ("NEXUSMEM_ACTIONS_LOG", "NEXUSMEM_BACKUP_MAX_AGE", "NEXUSMEM_DISABLED"):
+        for k in ("AEREOLABS_MEMORY_ACTIONS_LOG", "AEREOLABS_MEMORY_BACKUP_MAX_AGE", "AEREOLABS_MEMORY_DISABLED"):
             os.environ.pop(k, None)
 
     def tearDown(self):
@@ -244,7 +244,7 @@ class WhatIsWritten(Base):
         spec.loader.exec_module(hook)
         out = io.StringIO()
         prompt = "remember that " + SECRET
-        with mock.patch("nexusmem.recall.recall", return_value=([], "keyword")), \
+        with mock.patch("aereolabs_memory.recall.recall", return_value=([], "keyword")), \
                 mock.patch.object(sys, "stdin", io.StringIO(json.dumps({"prompt": prompt}))), \
                 contextlib.redirect_stdout(out):
             self.assertEqual(hook.run(), 0)
@@ -255,7 +255,7 @@ class WhatIsWritten(Base):
         self.assertNotIn("hunter2", self.raw_log().decode("utf-8"))
 
     def test_the_switch_turns_it_off(self):
-        with mock.patch.dict(os.environ, {"NEXUSMEM_ACTIONS_LOG": "0"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_ACTIONS_LOG": "0"}):
             self.cli("add", SECRET)
             self.assertEqual(self.cli("backup", "--to", self.dest)[0], 0)
             self.assertTrue(actions.record("note-stored", "cli add", id="x"))
@@ -518,7 +518,7 @@ class SizeCap(Base):
         self.assertEqual(self.backup()[0], 0)
         self.write_log([actions._line("note-stored", "cli add", {"id": "x"}, actions.GENESIS)])
         self.assertEqual(self.backup()[0], 1)
-        with mock.patch.dict(os.environ, {"NEXUSMEM_ACTIONS_LOG": "0"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_ACTIONS_LOG": "0"}):
             code, out = self.backup()
         self.assertEqual(code, 0, out)
 
@@ -847,7 +847,7 @@ class Restore(Base):
         self.assertEqual(code, 0, err)
         self.assertEqual(self.log()[-1]["details"]["kept_as"], "store.jsonl.before-restore")
 
-    def test_a_store_held_open_is_not_blamed_on_another_nexusmem(self):
+    def test_a_store_held_open_is_not_blamed_on_another_aereolabs_memory(self):
         with self.store_held_open():
             code, _, err = self.cli("restore", "--from", self.copy, stdin="yes")
         self.assertEqual(code, 1)
@@ -1072,7 +1072,7 @@ class Restore(Base):
     def test_a_file_without_notes_or_a_folder_is_refused(self):
         junk = os.path.join(self.dest, "junk.txt")
         with open(junk, "w", encoding="utf-8") as f:
-            f.write("this is not a NexusMem copy\n")
+            f.write("this is not an AMS copy\n")
         empty = os.path.join(self.dest, "empty.jsonl")
         open(empty, "wb").close()
         for path in (junk, empty, self.dest, os.path.join(self.dest, "missing.jsonl")):
@@ -1144,7 +1144,7 @@ class Restore(Base):
                 return io.BytesIO(damaged)
             return real_open(path, mode, *args, **kwargs)
 
-        with mock.patch("nexusmem.backup.open", swapped, create=True):
+        with mock.patch("aereolabs_memory.backup.open", swapped, create=True):
             code, _, err = self.cli("restore", "--from", good, stdin="yes")
         self.assertEqual(code, 1)
         self.assertIn("line 2 of", err)
@@ -1205,7 +1205,7 @@ class Restore(Base):
 
     def test_a_piped_yes_in_a_real_process_restores_nothing(self):
         env = dict(os.environ)
-        done = subprocess.run([sys.executable, "-m", "nexusmem", "restore", "--from", self.copy],
+        done = subprocess.run([sys.executable, "-m", "aereolabs_memory", "restore", "--from", self.copy],
                               input="yes\n", capture_output=True, text=True, cwd=ROOT,
                               env=env, timeout=60)
         self.assertEqual(done.returncode, 1, done.stdout)
@@ -1227,7 +1227,7 @@ class Restore(Base):
 
     def test_a_log_that_was_turned_off_is_not_created_by_a_restore(self):
         os.remove(actions.log_path())
-        with mock.patch.dict(os.environ, {"NEXUSMEM_ACTIONS_LOG": "off"}):
+        with mock.patch.dict(os.environ, {"AEREOLABS_MEMORY_ACTIONS_LOG": "off"}):
             self.assertEqual(self.cli("restore", "--from", self.copy, stdin="yes")[0], 0)
         self.assertFalse(os.path.exists(actions.log_path()))
 

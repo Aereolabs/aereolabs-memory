@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Aereo Labs Ltd
 """Local embedding service for semantic recall.
 
-Run:  python -m nexusmem.embed_service
-Binds to NEXUSMEM_EMBED_HOST:NEXUSMEM_EMBED_PORT (default 127.0.0.1:5057).
+Run:  python -m aereolabs_memory.embed_service
+Binds to AEREOLABS_MEMORY_EMBED_HOST:AEREOLABS_MEMORY_EMBED_PORT (default 127.0.0.1:5057).
 
   GET  /health  -> {"ok": true, "service": SERVICE_ID, "entries": N}
   POST /search  {"query": str, "top_n": int, "hybrid": bool} -> {"service": SERVICE_ID, "results": [...]}
@@ -170,7 +170,7 @@ def get_model():
             except ModelMismatch as ex2:
                 store_io.log_error("model check", ex2)
                 raise ModelUnavailable(
-                    "the files of the model %s do not match the SHA-256 fingerprints NexusMem "
+                    "the files of the model %s do not match the SHA-256 fingerprints AMS "
                     "ships, so the model was not loaded (%s). Delete the folder %s and start "
                     "again; if they still do not match, the files published for this model "
                     "have changed." % (name, ex2, cache)) from ex2
@@ -493,10 +493,10 @@ def main():
     try:
         get_model()
     except (ModelUnavailable, config.UnsafeDataDir) as ex:
-        print("nexusmem: %s" % ex, flush=True)
+        print("aereolabs-memory: %s" % ex, flush=True)
         return 1
     if config.model_name() not in config.MODEL_SHA256:
-        print("nexusmem: %s has no pinned SHA-256 fingerprints; its files were not checked"
+        print("aereolabs-memory: %s has no pinned SHA-256 fingerprints; its files were not checked"
               % config.model_name(), flush=True)
     with _lock:
         refresh()
@@ -506,9 +506,9 @@ def main():
         _verifier = auth.Verifier(auth.load_key(create=True))
     except (auth.UnsafeKey, OSError) as ex:
         server.server_close()
-        print("nexusmem: %s" % ex, flush=True)
+        print("aereolabs-memory: %s" % ex, flush=True)
         return 1
-    print("NexusMem embed service on %s:%d | entries=%d" % (host, port, len(_state["entries"])), flush=True)
+    print("AMS embed service on %s:%d | entries=%d" % (host, port, len(_state["entries"])), flush=True)
     actions.record("service-started", "embed_service", port=port, notes=len(_state["entries"]))
     try:
         server.serve_forever()

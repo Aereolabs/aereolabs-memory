@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python /path/to/nexusmem/hooks/user_prompt_submit.py",
+            "command": "python /path/to/aereolabs-memory/hooks/user_prompt_submit.py",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python /path/to/nexusmem/hooks/session_start.py",
+            "command": "python /path/to/aereolabs-memory/hooks/session_start.py",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python /path/to/nexusmem/hooks/post_compact.py",
+            "command": "python /path/to/aereolabs-memory/hooks/post_compact.py",
             "timeout": 10
           }
         ]

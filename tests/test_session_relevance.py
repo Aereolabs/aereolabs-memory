@@ -20,7 +20,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from nexusmem import store_io  # noqa: E402
+from aereolabs_memory import store_io  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "session_start", os.path.join(ROOT, "hooks", "session_start.py"))
@@ -33,12 +33,12 @@ class SessionRelevance(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = self._tmp.name
         self.env = mock.patch.dict(os.environ, {
-            "NEXUSMEM_DIR": self.dir,
-            "NEXUSMEM_EMBED_HOST": "192.0.2.1",  # TEST-NET-1: never contacted
-            "NEXUSMEM_SESSION_TOP": "10",
+            "AEREOLABS_MEMORY_DIR": self.dir,
+            "AEREOLABS_MEMORY_EMBED_HOST": "192.0.2.1",  # TEST-NET-1: never contacted
+            "AEREOLABS_MEMORY_SESSION_TOP": "10",
         })
         self.env.start()
-        os.environ.pop("NEXUSMEM_DISABLED", None)
+        os.environ.pop("AEREOLABS_MEMORY_DISABLED", None)
 
     def tearDown(self):
         self.env.stop()
