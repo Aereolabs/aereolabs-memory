@@ -27,7 +27,7 @@ review it.
    service to run.
 2. **Meaning.** Also finds a note written in other words, or in another
    language. It runs on your machine, on 127.0.0.1 only. From the AMS
-   folder, install the pinned packages once and start the local service:
+   folder, install the service's packages once and start the local service:
 
    ```
    python -m pip install -r requirements.txt
@@ -35,8 +35,9 @@ review it.
    ```
 
    What it downloads, before you run it: the first command installs fastembed,
-   numpy and their dependencies (no torch, no GPU) from PyPI, at the versions
-   pinned in `requirements.txt`. On its first start the service downloads the
+   numpy and their dependencies (no torch, no GPU) from PyPI. The four packages
+   listed in `requirements.txt` come at the exact versions given there; pip
+   picks the versions of the others they need. On its first start the service downloads the
    embedding model, `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
    in the ONNX build `Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q`,
    about 240 MB, from Hugging Face, into the `models` folder of the data
@@ -153,7 +154,11 @@ on machines without `git`;
 The tests need no network: each one uses its own temporary folder, never your
 notes.
 
-Check a release, inside the extracted source folder (needs OpenSSH 8.1 or
+To check a release, download three files from its page under
+[Releases](https://github.com/Aereolabs/aereolabs-memory/releases): "Source code"
+(zip or tar.gz, listed under Assets), `SHA256SUMS` and `SHA256SUMS.sig`. Extract
+the source code and put the other two inside the extracted folder. Then, in that
+folder (needs OpenSSH 8.1 or
 newer and `sha256sum`; on Windows, Git Bash has both):
 
 ```
@@ -539,24 +544,25 @@ these risks, they do not remove them.
   on 3.12 on every system, and on 3.11 on Ubuntu.
 - This release was tested on Windows 11. CI is set to test on Ubuntu 24.04,
   Windows Server 2025 and macOS 15.
-- For the service: fastembed, numpy and their dependencies (no torch, no GPU),
-  at the exact versions pinned in `requirements.txt`. The CLI, the hooks and
+- For the service: fastembed, numpy and their dependencies (no torch, no GPU).
+  Four packages are pinned to exact versions in `requirements.txt`; pip picks
+  the versions of the others. The CLI, the hooks and
   the keyword fallback need only the standard library.
 
 Three ways to install:
 
 - From PyPI: `pip install aereolabs-memory` installs the `aereolabs_memory` package and the
   `aereolabs-memory` command; `pip install "aereolabs-memory[service]"` adds the service's
-  packages, at the same pinned versions (listed in `pyproject.toml`). The
+  packages, with the same four pinned (listed in `pyproject.toml`). The
   package does not hold the hooks: they run from the source folder (Setup,
   step 3), so download the signed source as well and check it (see
   [Releases](#releases)). How to check what pip downloads is under
   [The PyPI package](#the-pypi-package).
 - From the source folder, `pip install -r requirements.txt` installs only the
-  pinned packages; you run AMS from the folder with `python -m aereolabs_memory`
+  service's packages; you run AMS from the folder with `python -m aereolabs_memory`
   and `python -m aereolabs_memory.embed_service`, as in [Setup](#setup).
 - From the source folder, `pip install ".[service]"` installs AMS itself
-  as a package, with the same pinned versions and an `aereolabs-memory` command.
+  as a package, with the same four packages pinned and an `aereolabs-memory` command.
   `pip install .` installs it without the service's packages. To build the
   package pip downloads `setuptools`.
 - About 1.1 GB of memory for the service while it runs, plus the model on disk.
